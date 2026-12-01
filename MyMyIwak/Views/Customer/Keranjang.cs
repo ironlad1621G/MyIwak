@@ -49,5 +49,15 @@ namespace MyMyIwak.Views.Customer
         {
 
         }
+
+        private void lblNilaiTotal_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void cmbLayananPengiriman_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

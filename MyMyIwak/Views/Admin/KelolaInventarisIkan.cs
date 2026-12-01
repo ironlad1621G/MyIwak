@@ -132,53 +132,15 @@ namespace MyMyIwak.Views.Admin
         // FORM TAMBAH DAN EDIT
         private string[] TampilkanFormData(string[] data = null)
         {
-            Form form = new Form();
-
+            using var form = new FormDataIkan();
             form.Text = data == null ? "Tambah Data Ikan" : "Edit Data Ikan";
-            form.Size = new Size(420, 430);
-            form.StartPosition = FormStartPosition.CenterParent;
-            form.FormBorderStyle = FormBorderStyle.FixedDialog;
-            form.BackColor = Color.FromArgb(248, 250, 252);
-            form.MaximizeBox = false;
-            form.MinimizeBox = false;
-
-            string[] label =
-            {
-                "Jenis Barang",
-                "Warna Barang",
-                "Stok Barang",
-                "Harga Barang"
-            };
-
-            TextBox[] input = new TextBox[4];
-
-            for (int i = 0; i < 4; i++)
-            {
-                Label lbl = new Label();
-                lbl.Text = label[i];
-                lbl.Location = new Point(30, 25 + i * 65);
-                lbl.AutoSize = true;
-                lbl.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-
-                input[i] = new TextBox();
-                input[i].Location = new Point(30, 48 + i * 65);
-                input[i].Size = new Size(340, 28);
-
-                if (data != null)
+            TextBox[] input = { form.txtJenis, form.txtWarna, form.txtStok, form.txtHarga };
+            if (data != null)
+                for (int i = 0; i < input.Length; i++)
                     input[i].Text = data[i];
 
-                form.Controls.Add(lbl);
-                form.Controls.Add(input[i]);
-            }
-
-            Button simpan = new Button();
-            simpan.Text = "Simpan";
-            simpan.Location = new Point(185, 310);
-            simpan.Size = new Size(85, 38);
-            simpan.BackColor = Color.FromArgb(16, 185, 129);
-            simpan.ForeColor = Color.White;
-            simpan.FlatStyle = FlatStyle.Flat;
-            simpan.FlatAppearance.BorderSize = 0;
+            Button simpan = form.btnSimpan;
+            simpan.Enabled = true;
 
             simpan.Click += (s, e) =>
             {
@@ -204,18 +166,6 @@ namespace MyMyIwak.Views.Admin
                 form.DialogResult = DialogResult.OK;
                 form.Close();
             };
-
-            Button batal = new Button();
-            batal.Text = "Batal";
-            batal.Location = new Point(285, 310);
-            batal.Size = new Size(85, 38);
-            batal.DialogResult = DialogResult.Cancel;
-
-            form.Controls.Add(simpan);
-            form.Controls.Add(batal);
-
-            form.AcceptButton = simpan;
-            form.CancelButton = batal;
 
             if (form.ShowDialog(this) == DialogResult.OK)
             {
