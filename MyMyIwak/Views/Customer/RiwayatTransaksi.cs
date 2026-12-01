@@ -52,7 +52,7 @@ namespace MyMyIwak.Views.Customer
         // MENGATUR WARNA STATUS
         private void dgvRiwayat_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex != dataGridViewTextBoxColumn5.Index) return;
+            if (e.RowIndex < 0 || e.ColumnIndex != Status.Index) return;
 
             string status = e.Value == null ? null : e.Value.ToString();
 
