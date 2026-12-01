@@ -26,7 +26,6 @@ namespace MyMyIwak.Views.Admin
                 return;
             }
 
-            asal.Hide();
             using (formTujuan)
             {
                 formTujuan.ShowDialog(asal);
@@ -34,8 +33,6 @@ namespace MyMyIwak.Views.Admin
 
             if (!AppServices.Auth.SudahLogin)
                 asal.Close();
-            else
-                asal.Show();
         }
 
         private void btnLogout_Click(object? sender, EventArgs e)

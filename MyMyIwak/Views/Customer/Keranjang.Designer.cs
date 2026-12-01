@@ -369,7 +369,7 @@
             // btnCheckout
             // 
             btnCheckout.BackColor = SystemColors.Control;
-            btnCheckout.Enabled = false;
+            btnCheckout.Enabled = true;
             btnCheckout.FlatStyle = FlatStyle.Flat;
             btnCheckout.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnCheckout.ForeColor = SystemColors.ControlText;

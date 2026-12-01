@@ -70,7 +70,6 @@ namespace MyMyIwak.Views
                 else
                     tujuan = new dashboardcustomer();
 
-                this.Hide();
                 using (tujuan)
                 {
                     tujuan.ShowDialog(this);

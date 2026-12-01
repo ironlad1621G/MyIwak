@@ -289,7 +289,6 @@ namespace MyMyIwak.Views.Admin
                     MessageBox.Show(ex.Message, "Gagal");
                 }
 
-                popup.DialogResult = DialogResult.OK;
             };
 
             popup.Controls.AddRange(new Control[]

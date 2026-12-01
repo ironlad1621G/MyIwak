@@ -20,7 +20,6 @@ namespace MyMyIwak.Views.Customer
                 return;
             }
 
-            asal.Hide();
             using (tujuan)
             {
                 tujuan.ShowDialog(asal);
@@ -28,8 +27,6 @@ namespace MyMyIwak.Views.Customer
 
             if (!AppServices.Auth.SudahLogin)
                 asal.Close();
-            else
-                asal.Show();
         }
 
         private void sidebar1_Load(object sender, EventArgs e) { }

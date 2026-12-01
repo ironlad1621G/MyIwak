@@ -20,7 +20,6 @@ namespace MyMyIwak.Views
                 return;
             }
 
-            asal.Hide();
             using (formTujuan)
             {
                 formTujuan.ShowDialog(asal);
@@ -28,8 +27,6 @@ namespace MyMyIwak.Views
 
             if (!AppServices.Auth.SudahLogin)
                 asal.Close();
-            else
-                asal.Show();
         }
 
         private void panel1_Paint(object sender, PaintEventArgs e)

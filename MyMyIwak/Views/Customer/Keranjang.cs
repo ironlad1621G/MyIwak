@@ -20,6 +20,7 @@ namespace MyMyIwak.Views.Customer
             btnTambah2.Click += (s, e) => UbahQty(1, 1);
             btnKurang2.Click += (s, e) => UbahQty(1, -1);
             chkPilih2.CheckedChanged += (s, e) => HitungTotal();
+            btnCheckout.Enabled = true;
             btnCheckout.Click += btnCheckout_Click;
 
             MuatLayanan();
@@ -153,6 +154,12 @@ namespace MyMyIwak.Views.Customer
             int idLay = (sel >= 0 && sel < layanan.Count) ? layanan[sel].IdLayanan : 1;
 
             using var co = new Checkout(items, ongkirPilih, idLay);
+            if (co.ShowDialog(this) == DialogResult.OK)
+            {
+                foreach (var k in terbeli)
+                    AppServices.Keranjang.HapusDariKeranjang(cust, k.Id_keranjang);
+                MuatKeranjang();
+            }
         }
 
         private void chkPilih1_CheckedChanged(object sender, EventArgs e) => HitungTotal();
