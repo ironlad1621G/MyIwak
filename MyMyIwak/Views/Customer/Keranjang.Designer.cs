@@ -31,14 +31,14 @@
             Label lblJudul;
             sidebarCustomer1 = new SidebarCustomer();
             panel1 = new Panel();
-            chkPilih1 = new CheckBox();
-            btnFotoIkan1 = new Button();
-            lblNamaIkan1 = new Label();
-            lblHarga1 = new Label();
             pnlJumlah1 = new Panel();
-            btnKurang1 = new Button();
             btnTambah1 = new Button();
             lblJumlah1 = new Label();
+            btnKurang1 = new Button();
+            lblHarga1 = new Label();
+            lblNamaIkan1 = new Label();
+            btnFotoIkan1 = new Button();
+            chkPilih1 = new CheckBox();
             panel2 = new Panel();
             panel3 = new Panel();
             btnTambah2 = new Button();
@@ -48,11 +48,19 @@
             lblNamaIkan2 = new Label();
             btnFotoIkan2 = new Button();
             chkPilih2 = new CheckBox();
+            pnlRingkasan = new Panel();
+            lblLayananPengiriman = new Label();
+            cmbLayananPengiriman = new ComboBox();
+            lblTotalHarga = new Label();
+            lblNilaiTotal = new Label();
+            btnCheckout = new Button();
+            lblPratinjau = new Label();
             lblJudul = new Label();
             panel1.SuspendLayout();
             pnlJumlah1.SuspendLayout();
             panel2.SuspendLayout();
             panel3.SuspendLayout();
+            pnlRingkasan.SuspendLayout();
             SuspendLayout();
             // 
             // sidebarCustomer1
@@ -61,17 +69,6 @@
             sidebarCustomer1.Name = "sidebarCustomer1";
             sidebarCustomer1.Size = new Size(497, 1080);
             sidebarCustomer1.TabIndex = 0;
-            // 
-            // lblJudul
-            // 
-            lblJudul.AutoSize = true;
-            lblJudul.Font = new Font("Segoe UI", 48F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblJudul.Location = new Point(569, 55);
-            lblJudul.Name = "lblJudul";
-            lblJudul.Size = new Size(342, 86);
-            lblJudul.TabIndex = 1;
-            lblJudul.Text = "Keranjang";
-            lblJudul.Click += label1_Click;
             // 
             // panel1
             // 
@@ -87,54 +84,6 @@
             panel1.Size = new Size(1299, 115);
             panel1.TabIndex = 2;
             // 
-            // chkPilih1
-            // 
-            chkPilih1.Appearance = Appearance.Button;
-            chkPilih1.BackColor = Color.Gainsboro;
-            chkPilih1.FlatAppearance.BorderSize = 0;
-            chkPilih1.FlatAppearance.CheckedBackColor = Color.Silver;
-            chkPilih1.FlatAppearance.MouseDownBackColor = Color.Gainsboro;
-            chkPilih1.FlatAppearance.MouseOverBackColor = Color.Gainsboro;
-            chkPilih1.Location = new Point(35, 40);
-            chkPilih1.Name = "chkPilih1";
-            chkPilih1.Size = new Size(32, 32);
-            chkPilih1.TabIndex = 0;
-            chkPilih1.UseVisualStyleBackColor = false;
-            chkPilih1.CheckedChanged += chkPilih1_CheckedChanged;
-            // 
-            // btnFotoIkan1
-            // 
-            btnFotoIkan1.Location = new Point(193, 18);
-            btnFotoIkan1.Name = "btnFotoIkan1";
-            btnFotoIkan1.Size = new Size(123, 89);
-            btnFotoIkan1.TabIndex = 1;
-            btnFotoIkan1.Text = "button1";
-            btnFotoIkan1.UseVisualStyleBackColor = true;
-            // 
-            // lblNamaIkan1
-            // 
-            lblNamaIkan1.AutoSize = true;
-            lblNamaIkan1.BackColor = Color.Transparent;
-            lblNamaIkan1.Font = new Font("Segoe UI", 21.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblNamaIkan1.ForeColor = Color.DarkSlateGray;
-            lblNamaIkan1.Location = new Point(376, 18);
-            lblNamaIkan1.Name = "lblNamaIkan1";
-            lblNamaIkan1.Size = new Size(215, 40);
-            lblNamaIkan1.TabIndex = 3;
-            lblNamaIkan1.Text = "Cupang Hitam";
-            lblNamaIkan1.Click += lblNamaIkan1_Click;
-            // 
-            // lblHarga1
-            // 
-            lblHarga1.AutoSize = true;
-            lblHarga1.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblHarga1.ForeColor = Color.DarkOrange;
-            lblHarga1.Location = new Point(385, 63);
-            lblHarga1.Name = "lblHarga1";
-            lblHarga1.Size = new Size(122, 32);
-            lblHarga1.TabIndex = 4;
-            lblHarga1.Text = "Rp25.000";
-            // 
             // pnlJumlah1
             // 
             pnlJumlah1.BackColor = Color.White;
@@ -146,20 +95,6 @@
             pnlJumlah1.Name = "pnlJumlah1";
             pnlJumlah1.Size = new Size(180, 69);
             pnlJumlah1.TabIndex = 5;
-            // 
-            // btnKurang1
-            // 
-            btnKurang1.BackColor = Color.White;
-            btnKurang1.FlatAppearance.BorderSize = 0;
-            btnKurang1.FlatStyle = FlatStyle.Flat;
-            btnKurang1.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnKurang1.Location = new Point(29, 14);
-            btnKurang1.Name = "btnKurang1";
-            btnKurang1.Size = new Size(52, 37);
-            btnKurang1.TabIndex = 6;
-            btnKurang1.Text = "-";
-            btnKurang1.UseVisualStyleBackColor = false;
-            btnKurang1.Click += btnKurang1_Click;
             // 
             // btnTambah1
             // 
@@ -186,6 +121,68 @@
             lblJumlah1.Text = "1";
             lblJumlah1.TextAlign = ContentAlignment.MiddleCenter;
             lblJumlah1.Click += lblJumlah1_Click;
+            // 
+            // btnKurang1
+            // 
+            btnKurang1.BackColor = Color.White;
+            btnKurang1.FlatAppearance.BorderSize = 0;
+            btnKurang1.FlatStyle = FlatStyle.Flat;
+            btnKurang1.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnKurang1.Location = new Point(29, 14);
+            btnKurang1.Name = "btnKurang1";
+            btnKurang1.Size = new Size(52, 37);
+            btnKurang1.TabIndex = 6;
+            btnKurang1.Text = "-";
+            btnKurang1.UseVisualStyleBackColor = false;
+            btnKurang1.Click += btnKurang1_Click;
+            // 
+            // lblHarga1
+            // 
+            lblHarga1.AutoSize = true;
+            lblHarga1.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblHarga1.ForeColor = Color.DarkOrange;
+            lblHarga1.Location = new Point(385, 63);
+            lblHarga1.Name = "lblHarga1";
+            lblHarga1.Size = new Size(122, 32);
+            lblHarga1.TabIndex = 4;
+            lblHarga1.Text = "Rp25.000";
+            // 
+            // lblNamaIkan1
+            // 
+            lblNamaIkan1.AutoSize = true;
+            lblNamaIkan1.BackColor = Color.Transparent;
+            lblNamaIkan1.Font = new Font("Segoe UI", 21.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblNamaIkan1.ForeColor = Color.DarkSlateGray;
+            lblNamaIkan1.Location = new Point(376, 18);
+            lblNamaIkan1.Name = "lblNamaIkan1";
+            lblNamaIkan1.Size = new Size(215, 40);
+            lblNamaIkan1.TabIndex = 3;
+            lblNamaIkan1.Text = "Cupang Hitam";
+            lblNamaIkan1.Click += lblNamaIkan1_Click;
+            // 
+            // btnFotoIkan1
+            // 
+            btnFotoIkan1.Location = new Point(193, 18);
+            btnFotoIkan1.Name = "btnFotoIkan1";
+            btnFotoIkan1.Size = new Size(123, 89);
+            btnFotoIkan1.TabIndex = 1;
+            btnFotoIkan1.Text = "button1";
+            btnFotoIkan1.UseVisualStyleBackColor = true;
+            // 
+            // chkPilih1
+            // 
+            chkPilih1.Appearance = Appearance.Button;
+            chkPilih1.BackColor = Color.Gainsboro;
+            chkPilih1.FlatAppearance.BorderSize = 0;
+            chkPilih1.FlatAppearance.CheckedBackColor = Color.Silver;
+            chkPilih1.FlatAppearance.MouseDownBackColor = Color.Gainsboro;
+            chkPilih1.FlatAppearance.MouseOverBackColor = Color.Gainsboro;
+            chkPilih1.Location = new Point(35, 40);
+            chkPilih1.Name = "chkPilih1";
+            chkPilih1.Size = new Size(32, 32);
+            chkPilih1.TabIndex = 0;
+            chkPilih1.UseVisualStyleBackColor = false;
+            chkPilih1.CheckedChanged += chkPilih1_CheckedChanged;
             // 
             // panel2
             // 
@@ -297,6 +294,102 @@
             chkPilih2.TabIndex = 0;
             chkPilih2.UseVisualStyleBackColor = false;
             // 
+            // lblJudul
+            // 
+            lblJudul.AutoSize = true;
+            lblJudul.Font = new Font("Segoe UI", 48F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblJudul.Location = new Point(569, 55);
+            lblJudul.Name = "lblJudul";
+            lblJudul.Size = new Size(342, 86);
+            lblJudul.TabIndex = 1;
+            lblJudul.Text = "Keranjang";
+            lblJudul.Click += label1_Click;
+            // 
+            // pnlRingkasan
+            // 
+            pnlRingkasan.BackColor = Color.White;
+            pnlRingkasan.BorderStyle = BorderStyle.FixedSingle;
+            pnlRingkasan.Controls.Add(lblLayananPengiriman);
+            pnlRingkasan.Controls.Add(cmbLayananPengiriman);
+            pnlRingkasan.Controls.Add(lblTotalHarga);
+            pnlRingkasan.Controls.Add(lblNilaiTotal);
+            pnlRingkasan.Controls.Add(btnCheckout);
+            pnlRingkasan.Controls.Add(lblPratinjau);
+            pnlRingkasan.Location = new Point(569, 466);
+            pnlRingkasan.Name = "pnlRingkasan";
+            pnlRingkasan.Size = new Size(1299, 200);
+            pnlRingkasan.TabIndex = 4;
+            // 
+            // lblLayananPengiriman
+            // 
+            lblLayananPengiriman.AutoSize = true;
+            lblLayananPengiriman.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblLayananPengiriman.Location = new Point(28, 24);
+            lblLayananPengiriman.Name = "lblLayananPengiriman";
+            lblLayananPengiriman.Size = new Size(167, 21);
+            lblLayananPengiriman.TabIndex = 0;
+            lblLayananPengiriman.Text = "Layanan Pengiriman";
+            // 
+            // cmbLayananPengiriman
+            // 
+            cmbLayananPengiriman.AccessibleName = "Layanan Pengiriman";
+            cmbLayananPengiriman.Cursor = Cursors.Hand;
+            cmbLayananPengiriman.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbLayananPengiriman.Font = new Font("Segoe UI", 12F);
+            cmbLayananPengiriman.FormattingEnabled = true;
+            cmbLayananPengiriman.Items.AddRange(new object[] { "Pilih layanan pengiriman", "Reguler (contoh)", "Ekspres (contoh)" });
+            cmbLayananPengiriman.Location = new Point(28, 58);
+            cmbLayananPengiriman.Name = "cmbLayananPengiriman";
+            cmbLayananPengiriman.Size = new Size(440, 29);
+            cmbLayananPengiriman.TabIndex = 0;
+            cmbLayananPengiriman.SelectedIndexChanged += cmbLayananPengiriman_SelectedIndexChanged;
+            // 
+            // lblTotalHarga
+            // 
+            lblTotalHarga.AutoSize = true;
+            lblTotalHarga.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblTotalHarga.Location = new Point(684, 24);
+            lblTotalHarga.Name = "lblTotalHarga";
+            lblTotalHarga.Size = new Size(98, 21);
+            lblTotalHarga.TabIndex = 1;
+            lblTotalHarga.Text = "Total Harga";
+            // 
+            // lblNilaiTotal
+            // 
+            lblNilaiTotal.AutoSize = true;
+            lblNilaiTotal.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            lblNilaiTotal.ForeColor = Color.FromArgb(25, 55, 90);
+            lblNilaiTotal.Location = new Point(684, 54);
+            lblNilaiTotal.Name = "lblNilaiTotal";
+            lblNilaiTotal.Size = new Size(214, 37);
+            lblNilaiTotal.TabIndex = 2;
+            lblNilaiTotal.Text = "Belum dihitung";
+            lblNilaiTotal.Click += lblNilaiTotal_Click;
+            // 
+            // btnCheckout
+            // 
+            btnCheckout.BackColor = SystemColors.Control;
+            btnCheckout.Enabled = false;
+            btnCheckout.FlatStyle = FlatStyle.Flat;
+            btnCheckout.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            btnCheckout.ForeColor = SystemColors.ControlText;
+            btnCheckout.Location = new Point(1047, 48);
+            btnCheckout.Name = "btnCheckout";
+            btnCheckout.Size = new Size(222, 48);
+            btnCheckout.TabIndex = 1;
+            btnCheckout.Text = "Checkout";
+            btnCheckout.UseVisualStyleBackColor = false;
+            // 
+            // lblPratinjau
+            // 
+            lblPratinjau.AutoSize = true;
+            lblPratinjau.Font = new Font("Segoe UI", 10F);
+            lblPratinjau.ForeColor = Color.FromArgb(55, 65, 81);
+            lblPratinjau.Location = new Point(28, 135);
+            lblPratinjau.Name = "lblPratinjau";
+            lblPratinjau.Size = new Size(0, 19);
+            lblPratinjau.TabIndex = 3;
+            // 
             // Keranjang
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -304,6 +397,7 @@
             AutoSize = true;
             BackgroundImageLayout = ImageLayout.None;
             ClientSize = new Size(1904, 1041);
+            Controls.Add(pnlRingkasan);
             Controls.Add(panel2);
             Controls.Add(panel1);
             Controls.Add(lblJudul);
@@ -318,6 +412,8 @@
             panel2.PerformLayout();
             panel3.ResumeLayout(false);
             panel3.PerformLayout();
+            pnlRingkasan.ResumeLayout(false);
+            pnlRingkasan.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -344,5 +440,13 @@
         private Label lblNamaIkan2;
         private Button btnFotoIkan2;
         private CheckBox chkPilih2;
+        private Panel pnlRingkasan;
+        private Label lblLayananPengiriman;
+        private ComboBox cmbLayananPengiriman;
+        private Label lblTotalHarga;
+        private Label lblNilaiTotal;
+        // TODO: Hubungkan Checkout saat logika transaksi dikerjakan.
+        private Button btnCheckout;
+        private Label lblPratinjau;
     }
 }

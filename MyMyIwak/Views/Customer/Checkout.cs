@@ -132,7 +132,6 @@ namespace MyMyIwak.Views.Customer
 
             if (konfirmasi != DialogResult.Yes) return;
 
-            // TODO: simpan transaksi ke database
             // (ID transaksi, customer, tanggal, items, alamat, metode, total, status "Menunggu")
 
             MessageBox.Show("Pesanan berhasil dibuat. Silakan selesaikan pembayaran.",

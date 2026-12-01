@@ -38,6 +38,7 @@ namespace MyMyIwak.Views.Owner
             dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
             dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
             edit = new DataGridViewButtonColumn();
+            hapus = new DataGridViewButtonColumn();
             label1 = new Label();
             label2 = new Label();
             label3 = new Label();
@@ -166,7 +167,7 @@ namespace MyMyIwak.Views.Owner
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
             dgvIkan.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgvIkan.ColumnHeadersHeight = 48;
-            dgvIkan.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn5, edit });
+            dgvIkan.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn5, edit, hapus });
             dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle4.BackColor = Color.White;
             dataGridViewCellStyle4.Font = new Font("Segoe UI", 10F);
@@ -184,31 +185,31 @@ namespace MyMyIwak.Views.Owner
             dgvIkan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvIkan.Size = new Size(1300, 480);
             dgvIkan.TabIndex = 0;
-            // 
+            //
             // dataGridViewTextBoxColumn1
-            // 
+            //
             dataGridViewTextBoxColumn1.HeaderText = "No.";
-            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
-            // 
+            dataGridViewTextBoxColumn1.Name = "No";
+            //
             // dataGridViewTextBoxColumn2
-            // 
+            //
             dataGridViewTextBoxColumn2.HeaderText = "Jenis Barang";
-            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
-            // 
+            dataGridViewTextBoxColumn2.Name = "Jenis";
+            //
             // dataGridViewTextBoxColumn3
-            // 
+            //
             dataGridViewTextBoxColumn3.HeaderText = "Warna Barang";
-            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
-            // 
+            dataGridViewTextBoxColumn3.Name = "Warna";
+            //
             // dataGridViewTextBoxColumn4
-            // 
+            //
             dataGridViewTextBoxColumn4.HeaderText = "Stok Barang";
-            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
-            // 
+            dataGridViewTextBoxColumn4.Name = "Stok";
+            //
             // dataGridViewTextBoxColumn5
-            // 
+            //
             dataGridViewTextBoxColumn5.HeaderText = "Harga Barang";
-            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
+            dataGridViewTextBoxColumn5.Name = "Harga";
             // 
             // edit
             // 
@@ -217,9 +218,14 @@ namespace MyMyIwak.Views.Owner
             edit.DefaultCellStyle = dataGridViewCellStyle3;
             edit.FlatStyle = FlatStyle.Flat;
             edit.HeaderText = "Aksi";
-            edit.Name = "edit";
+            edit.Name = "Edit";
             edit.Text = "Edit";
             edit.UseColumnTextForButtonValue = true;
+            hapus.HeaderText = "Aksi";
+            hapus.Name = "Hapus";
+            hapus.Text = "Hapus";
+            hapus.FlatStyle = FlatStyle.Flat;
+            hapus.UseColumnTextForButtonValue = true;
             // 
             // label1
             // 
@@ -349,6 +355,7 @@ namespace MyMyIwak.Views.Owner
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn4;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
         private DataGridViewButtonColumn edit;
+        private DataGridViewButtonColumn hapus;
         private Label label2;
         private Label label1;
         private Label label4;

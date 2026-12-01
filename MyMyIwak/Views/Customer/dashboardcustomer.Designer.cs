@@ -31,17 +31,23 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(dashboardcustomer));
             sidebarCustomer1 = new SidebarCustomer();
             panel1 = new Panel();
+            btnTambahKeranjang1 = new Button();
+            btnDetail1 = new Button();
             label4 = new Label();
             label1 = new Label();
             panel4 = new Panel();
             panel2 = new Panel();
+            btnTambahKeranjang2 = new Button();
+            btnDetail2 = new Button();
+            label5 = new Label();
             label3 = new Label();
             panel5 = new Panel();
             panel3 = new Panel();
+            btnTambahKeranjang3 = new Button();
+            btnDetail3 = new Button();
+            label6 = new Label();
             label2 = new Label();
             panel6 = new Panel();
-            label5 = new Label();
-            label6 = new Label();
             panel1.SuspendLayout();
             panel2.SuspendLayout();
             panel3.SuspendLayout();
@@ -57,13 +63,40 @@
             // panel1
             // 
             panel1.BackColor = Color.Transparent;
+            panel1.Controls.Add(btnTambahKeranjang1);
+            panel1.Controls.Add(btnDetail1);
             panel1.Controls.Add(label4);
             panel1.Controls.Add(label1);
             panel1.Controls.Add(panel4);
             panel1.Location = new Point(617, 500);
             panel1.Name = "panel1";
-            panel1.Size = new Size(384, 415);
+            panel1.Size = new Size(384, 450);
             panel1.TabIndex = 1;
+            // 
+            // btnTambahKeranjang1
+            // 
+            btnTambahKeranjang1.BackColor = SystemColors.Control;
+            btnTambahKeranjang1.Enabled = false;
+            btnTambahKeranjang1.FlatStyle = FlatStyle.Flat;
+            btnTambahKeranjang1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnTambahKeranjang1.ForeColor = SystemColors.ControlText;
+            btnTambahKeranjang1.Location = new Point(16, 386);
+            btnTambahKeranjang1.Name = "btnTambahKeranjang1";
+            btnTambahKeranjang1.Size = new Size(244, 44);
+            btnTambahKeranjang1.TabIndex = 0;
+            btnTambahKeranjang1.Text = "Tambah ke Keranjang";
+            btnTambahKeranjang1.UseVisualStyleBackColor = false;
+            // 
+            // btnDetail1
+            // 
+            btnDetail1.Enabled = false;
+            btnDetail1.FlatStyle = FlatStyle.Flat;
+            btnDetail1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnDetail1.Location = new Point(270, 386);
+            btnDetail1.Name = "btnDetail1";
+            btnDetail1.Size = new Size(98, 44);
+            btnDetail1.TabIndex = 1;
+            btnDetail1.Text = "Detail";
             // 
             // label4
             // 
@@ -98,13 +131,50 @@
             // panel2
             // 
             panel2.BackColor = Color.Transparent;
+            panel2.Controls.Add(btnTambahKeranjang2);
+            panel2.Controls.Add(btnDetail2);
             panel2.Controls.Add(label5);
             panel2.Controls.Add(label3);
             panel2.Controls.Add(panel5);
             panel2.Location = new Point(1025, 500);
             panel2.Name = "panel2";
-            panel2.Size = new Size(384, 415);
+            panel2.Size = new Size(384, 450);
             panel2.TabIndex = 2;
+            // 
+            // btnTambahKeranjang2
+            // 
+            btnTambahKeranjang2.BackColor = SystemColors.Control;
+            btnTambahKeranjang2.Enabled = false;
+            btnTambahKeranjang2.FlatStyle = FlatStyle.Flat;
+            btnTambahKeranjang2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnTambahKeranjang2.ForeColor = SystemColors.ControlText;
+            btnTambahKeranjang2.Location = new Point(16, 386);
+            btnTambahKeranjang2.Name = "btnTambahKeranjang2";
+            btnTambahKeranjang2.Size = new Size(244, 44);
+            btnTambahKeranjang2.TabIndex = 0;
+            btnTambahKeranjang2.Text = "Tambah ke Keranjang";
+            btnTambahKeranjang2.UseVisualStyleBackColor = false;
+            // 
+            // btnDetail2
+            // 
+            btnDetail2.Enabled = false;
+            btnDetail2.FlatStyle = FlatStyle.Flat;
+            btnDetail2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnDetail2.Location = new Point(270, 386);
+            btnDetail2.Name = "btnDetail2";
+            btnDetail2.Size = new Size(98, 44);
+            btnDetail2.TabIndex = 1;
+            btnDetail2.Text = "Detail";
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label5.Location = new Point(20, 346);
+            label5.Name = "label5";
+            label5.Size = new Size(87, 21);
+            label5.TabIndex = 5;
+            label5.Text = "Rp. 35.000";
             // 
             // label3
             // 
@@ -129,13 +199,50 @@
             // panel3
             // 
             panel3.BackColor = Color.Transparent;
+            panel3.Controls.Add(btnTambahKeranjang3);
+            panel3.Controls.Add(btnDetail3);
             panel3.Controls.Add(label6);
             panel3.Controls.Add(label2);
             panel3.Controls.Add(panel6);
             panel3.Location = new Point(1432, 500);
             panel3.Name = "panel3";
-            panel3.Size = new Size(384, 415);
+            panel3.Size = new Size(384, 450);
             panel3.TabIndex = 3;
+            // 
+            // btnTambahKeranjang3
+            // 
+            btnTambahKeranjang3.BackColor = SystemColors.Control;
+            btnTambahKeranjang3.Enabled = false;
+            btnTambahKeranjang3.FlatStyle = FlatStyle.Flat;
+            btnTambahKeranjang3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnTambahKeranjang3.ForeColor = SystemColors.ControlText;
+            btnTambahKeranjang3.Location = new Point(16, 386);
+            btnTambahKeranjang3.Name = "btnTambahKeranjang3";
+            btnTambahKeranjang3.Size = new Size(244, 44);
+            btnTambahKeranjang3.TabIndex = 0;
+            btnTambahKeranjang3.Text = "Tambah ke Keranjang";
+            btnTambahKeranjang3.UseVisualStyleBackColor = false;
+            // 
+            // btnDetail3
+            // 
+            btnDetail3.Enabled = false;
+            btnDetail3.FlatStyle = FlatStyle.Flat;
+            btnDetail3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnDetail3.Location = new Point(270, 386);
+            btnDetail3.Name = "btnDetail3";
+            btnDetail3.Size = new Size(98, 44);
+            btnDetail3.TabIndex = 1;
+            btnDetail3.Text = "Detail";
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label6.Location = new Point(19, 346);
+            label6.Name = "label6";
+            label6.Size = new Size(87, 21);
+            label6.TabIndex = 6;
+            label6.Text = "Rp. 45.000";
             // 
             // label2
             // 
@@ -157,26 +264,6 @@
             panel6.Size = new Size(354, 286);
             panel6.TabIndex = 4;
             // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label5.Location = new Point(20, 346);
-            label5.Name = "label5";
-            label5.Size = new Size(87, 21);
-            label5.TabIndex = 5;
-            label5.Text = "Rp. 35.000";
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label6.Location = new Point(19, 346);
-            label6.Name = "label6";
-            label6.Size = new Size(87, 21);
-            label6.TabIndex = 6;
-            label6.Text = "Rp. 45.000";
-            // 
             // dashboardcustomer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -187,7 +274,6 @@
             Controls.Add(panel2);
             Controls.Add(panel1);
             Controls.Add(sidebarCustomer1);
-            Cursor = Cursors.SizeNS;
             Name = "dashboardcustomer";
             Text = "Form1";
             panel1.ResumeLayout(false);
@@ -214,5 +300,12 @@
         private Label label4;
         private Label label5;
         private Label label6;
+        // TODO: Hubungkan tombol kartu saat fitur keranjang dan detail dikerjakan.
+        private Button btnTambahKeranjang1;
+        private Button btnDetail1;
+        private Button btnTambahKeranjang2;
+        private Button btnDetail2;
+        private Button btnTambahKeranjang3;
+        private Button btnDetail3;
     }
 }

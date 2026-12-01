@@ -30,14 +30,14 @@
         {
             sidebarOwner1 = new SidebarOwner();
             panel1 = new Panel();
-            panel2 = new Panel();
-            panel3 = new Panel();
-            label1 = new Label();
-            label2 = new Label();
-            label3 = new Label();
             lblTotalAdmin = new Label();
+            label1 = new Label();
+            panel2 = new Panel();
             lblTotalVarianIkan = new Label();
+            label2 = new Label();
+            panel3 = new Panel();
             lblTotalStokIkan = new Label();
+            label3 = new Label();
             panel1.SuspendLayout();
             panel2.SuspendLayout();
             panel3.SuspendLayout();
@@ -61,26 +61,17 @@
             panel1.Size = new Size(425, 154);
             panel1.TabIndex = 1;
             // 
-            // panel2
+            // lblTotalAdmin
             // 
-            panel2.BackColor = Color.White;
-            panel2.Controls.Add(lblTotalVarianIkan);
-            panel2.Controls.Add(label2);
-            panel2.Location = new Point(623, 400);
-            panel2.Name = "panel2";
-            panel2.Size = new Size(425, 154);
-            panel2.TabIndex = 2;
-            panel2.Paint += panel2_Paint;
-            // 
-            // panel3
-            // 
-            panel3.BackColor = Color.White;
-            panel3.Controls.Add(lblTotalStokIkan);
-            panel3.Controls.Add(label3);
-            panel3.Location = new Point(623, 614);
-            panel3.Name = "panel3";
-            panel3.Size = new Size(425, 154);
-            panel3.TabIndex = 2;
+            lblTotalAdmin.AutoSize = true;
+            lblTotalAdmin.BackColor = Color.Transparent;
+            lblTotalAdmin.Font = new Font("Segoe UI", 36F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblTotalAdmin.Location = new Point(68, 63);
+            lblTotalAdmin.Name = "lblTotalAdmin";
+            lblTotalAdmin.Size = new Size(54, 65);
+            lblTotalAdmin.TabIndex = 1;
+            lblTotalAdmin.Text = "0";
+            lblTotalAdmin.Click += lblTotalAdmin_Click;
             // 
             // label1
             // 
@@ -93,39 +84,16 @@
             label1.TabIndex = 0;
             label1.Text = "Total Akun Admin";
             // 
-            // label2
+            // panel2
             // 
-            label2.AutoSize = true;
-            label2.BackColor = Color.Transparent;
-            label2.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.Location = new Point(68, 24);
-            label2.Name = "label2";
-            label2.Size = new Size(165, 30);
-            label2.TabIndex = 1;
-            label2.Text = "Total Varian Ikan";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.BackColor = Color.Transparent;
-            label3.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label3.Location = new Point(68, 28);
-            label3.Name = "label3";
-            label3.Size = new Size(147, 30);
-            label3.TabIndex = 2;
-            label3.Text = "Total Stok Ikan";
-            // 
-            // lblTotalAdmin
-            // 
-            lblTotalAdmin.AutoSize = true;
-            lblTotalAdmin.BackColor = Color.Transparent;
-            lblTotalAdmin.Font = new Font("Segoe UI", 36F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTotalAdmin.Location = new Point(68, 63);
-            lblTotalAdmin.Name = "lblTotalAdmin";
-            lblTotalAdmin.Size = new Size(54, 65);
-            lblTotalAdmin.TabIndex = 1;
-            lblTotalAdmin.Text = "0";
-            lblTotalAdmin.Click += lblTotalAdmin_Click;
+            panel2.BackColor = Color.White;
+            panel2.Controls.Add(lblTotalVarianIkan);
+            panel2.Controls.Add(label2);
+            panel2.Location = new Point(623, 400);
+            panel2.Name = "panel2";
+            panel2.Size = new Size(425, 154);
+            panel2.TabIndex = 2;
+            panel2.Paint += panel2_Paint;
             // 
             // lblTotalVarianIkan
             // 
@@ -139,6 +107,27 @@
             lblTotalVarianIkan.Text = "0";
             lblTotalVarianIkan.Click += lblTotalVarianIkan_Click;
             // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.BackColor = Color.Transparent;
+            label2.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label2.Location = new Point(68, 24);
+            label2.Name = "label2";
+            label2.Size = new Size(165, 30);
+            label2.TabIndex = 1;
+            label2.Text = "Total Varian Ikan";
+            // 
+            // panel3
+            // 
+            panel3.BackColor = Color.White;
+            panel3.Controls.Add(lblTotalStokIkan);
+            panel3.Controls.Add(label3);
+            panel3.Location = new Point(623, 614);
+            panel3.Name = "panel3";
+            panel3.Size = new Size(425, 154);
+            panel3.TabIndex = 2;
+            // 
             // lblTotalStokIkan
             // 
             lblTotalStokIkan.AutoSize = true;
@@ -151,12 +140,23 @@
             lblTotalStokIkan.Text = "0";
             lblTotalStokIkan.Click += lblTotalStokIkan_Click;
             // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.BackColor = Color.Transparent;
+            label3.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label3.Location = new Point(68, 28);
+            label3.Name = "label3";
+            label3.Size = new Size(147, 30);
+            label3.TabIndex = 2;
+            label3.Text = "Total Stok Ikan";
+            // 
             // FormDashboardOwner
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImage = Properties.Resources.DashboardOwner;
-            ClientSize = new Size(1904, 1041);
+            ClientSize = new Size(1904, 1061);
             Controls.Add(panel3);
             Controls.Add(panel2);
             Controls.Add(panel1);
