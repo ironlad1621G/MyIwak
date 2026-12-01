@@ -1,23 +1,20 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MyMyIwak.Models
 {
-    internal class FotoIkan : Entitas
+    internal class FotoIkan
     {
         private int id_ikan;
         private string gambar = "";
 
-        public int Id_foto_ikan
-        {
-            get { return Id; }
-        }
+        public int Id_foto_ikan { get; private set; }
+
         public int Id_ikan
         {
             get { return id_ikan; }
             private set { id_ikan = value; }
         }
+
         public string Gambar
         {
             get { return gambar; }
@@ -27,21 +24,30 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Gambar tidak boleh kosong");
                 }
-                else
-                {
-                    gambar = value;
-                }
+                gambar = value;
             }
         }
-        public FotoIkan(int id_foto_ikan, int id_ikan, string gambar) : base(id_foto_ikan)
+
+        public FotoIkan(int id_foto_ikan, int id_ikan, string gambar)
         {
-            this.Id_ikan = id_ikan;
-            this.Gambar = gambar;
+            if (id_foto_ikan < 0)
+            {
+                throw new ArgumentException("ID tidak boleh negatif");
+            }
+
+            Id_foto_ikan = id_foto_ikan;
+            Id_ikan = id_ikan;
+            Gambar = gambar;
         }
 
-        public override string Deskripsikan()
+        public string Deskripsikan()
         {
-            return $"Foto #{Id} untuk ikan #{Id_ikan}: {Gambar}";
+            return $"Foto #{Id_foto_ikan} untuk ikan #{Id_ikan}: {Gambar}";
+        }
+
+        public override string ToString()
+        {
+            return Deskripsikan();
         }
     }
 }

@@ -1,30 +1,30 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MyMyIwak.Models
 {
-    internal class Komentar : EntitasAktif
+    internal class Komentar
     {
         private int id_akun;
         private int id_ikan;
         private string isi = "";
         private DateTime waktu_komentar;
 
-        public int Id_komentar
-        {
-            get { return Id; }
-        }
+        public int Id_komentar { get; private set; }
+
+        public bool Is_active { get; private set; }
+
         public int Id_akun
         {
             get { return id_akun; }
             private set { id_akun = value; }
         }
+
         public int Id_ikan
         {
             get { return id_ikan; }
             private set { id_ikan = value; }
         }
+
         public string Isi
         {
             get { return isi; }
@@ -34,38 +34,60 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Komentar tidak boleh kosong");
                 }
-                else
-                {
-                    isi = value;
-                }
+                isi = value;
             }
         }
+
         public DateTime Waktu_komentar
         {
             get { return waktu_komentar; }
             private set { waktu_komentar = value; }
         }
-        public Komentar(int id_komentar, int id_akun, int id_ikan, string komentar, DateTime waktu_komentar, Boolean is_active)
-            : base(id_komentar, is_active)
+
+        public Komentar(int id_komentar, int id_akun, int id_ikan, string komentar, DateTime waktu_komentar, bool is_active)
         {
-            this.Id_akun = id_akun;
-            this.Id_ikan = id_ikan;
-            this.Isi = komentar;
-            this.Waktu_komentar = waktu_komentar;
+            if (id_komentar < 0)
+            {
+                throw new ArgumentException("ID tidak boleh negatif");
+            }
+
+            Id_komentar = id_komentar;
+            Is_active = is_active;
+            Id_akun = id_akun;
+            Id_ikan = id_ikan;
+            Isi = komentar;
+            Waktu_komentar = waktu_komentar;
         }
+
+        public void Nonaktifkan()
+        {
+            Is_active = false;
+        }
+
+        public void Aktifkan()
+        {
+            Is_active = true;
+        }
+
         public void UpdateKomentar(string komentar)
         {
-            this.Isi = komentar;
-            this.Waktu_komentar = DateTime.Now;
+            Isi = komentar;
+            Waktu_komentar = DateTime.Now;
         }
+
         public void HapusKomentar()
         {
             Nonaktifkan();
         }
 
-        public override string Deskripsikan()
+        public string Deskripsikan()
         {
-            return $"Komentar #{Id} oleh akun #{Id_akun} ({Waktu_komentar:dd/MM/yyyy HH:mm}): {Isi}";
+            return $"Komentar #{Id_komentar} oleh akun #{Id_akun} ({Waktu_komentar:dd/MM/yyyy HH:mm}): {Isi}";
+        }
+
+        public override string ToString()
+        {
+            return Deskripsikan();
         }
     }
 }
