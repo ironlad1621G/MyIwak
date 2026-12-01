@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using MyMyIwak.Models;
 
@@ -7,6 +8,8 @@ namespace MyMyIwak.Views.Customer
 {
     public partial class dashboardcustomer : Form
     {
+        private readonly CultureInfo id = new CultureInfo("id-ID");
+
         public dashboardcustomer()
         {
             InitializeComponent();
@@ -16,26 +19,66 @@ namespace MyMyIwak.Views.Customer
         private void PasangKlikIkan()
         {
             var katalog = AppServices.Ikan.Katalog();
-            Panel[] panels = { panel4, panel5, panel6 };
-            Label[] labels = { label1, label3, label2 };
+            Panel[] kartu = { panel1, panel2, panel3 };
+            Panel[] fotoPnl = { panel4, panel5, panel6 };
+            Label[] namaLbl = { label1, label3, label2 };
+            Label[] hargaLbl = { label4, label5, label6 };
+            Button[] btnKrg =
+            {
+                btnTambahKeranjang1,
+                btnTambahKeranjang2,
+                btnTambahKeranjang3
+            };
+            Button[] btnDet =
+            {
+                btnDetail1,
+                btnDetail2,
+                btnDetail3
+            };
 
-            for (int i = 0; i < panels.Length; i++)
+            for (int i = 0; i < kartu.Length; i++)
             {
                 if (i < katalog.Count)
                 {
                     Ikan ikan = katalog[i];
-                    Image? foto = panels[i].BackgroundImage;
-                    labels[i].Text = ikan.Jenis;
+                    Image? foto = fotoPnl[i].BackgroundImage;
+
+                    kartu[i].Visible = true;
+                    namaLbl[i].Text = ikan.Jenis;
+                    hargaLbl[i].Text = "Rp. " + ikan.Harga.ToString("N0", id);
+
+                    btnDet[i].Enabled = true;
+                    btnDet[i].Click += (s, e) => BukaDetail(ikan, foto);
+
+                    btnKrg[i].Enabled = true;
+                    btnKrg[i].Click += (s, e) => TambahKeranjang(ikan);
 
                     SiapkanKlik(
-                        new Control[] { panels[i], labels[i] },
+                        new Control[] { fotoPnl[i], namaLbl[i] },
                         () => BukaDetail(ikan, foto));
                 }
                 else
                 {
-                    panels[i].Visible = false;
-                    labels[i].Visible = false;
+                    kartu[i].Visible = false;
                 }
+            }
+        }
+
+        private void TambahKeranjang(Ikan ikan)
+        {
+            if (AppServices.Auth.AkunLogin is not Models.Customer cust)
+                return;
+
+            try
+            {
+                AppServices.Keranjang.TambahKeKeranjang(cust, ikan.Id_ikan, 1);
+                MessageBox.Show(
+                    ikan.Jenis + " ditambahkan ke keranjang!",
+                    "Berhasil");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Gagal");
             }
         }
 
@@ -50,7 +93,7 @@ namespace MyMyIwak.Views.Customer
 
         private void BukaDetail(Ikan ikan, Image? foto)
         {
-            var detail = new DetailProduk(
+            using var detail = new DetailProduk(
                 ikan.Id_ikan,
                 ikan.Jenis,
                 (int)ikan.Harga,
@@ -58,9 +101,7 @@ namespace MyMyIwak.Views.Customer
                 ikan.Stok,
                 ikan.Deskripsi,
                 foto);
-            detail.FormClosed += (s, e) => this.Show();
-            detail.Show();
-            this.Hide();
+            detail.ShowDialog(this);
         }
     }
 }
