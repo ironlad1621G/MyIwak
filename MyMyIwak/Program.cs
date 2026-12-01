@@ -1,4 +1,4 @@
-﻿using MyMyIwak.Controllers;
+using MyMyIwak.Controllers;
 using MyMyIwak.Models;
 using MyMyIwak.Repositories;
 
@@ -82,7 +82,7 @@ foreach (var km in komentarCtrl.DaftarKomentar(1))
 {
     Console.WriteLine($"  - {km}");
 }
-komentarCtrl.HapusKomentar(owner, k.Id_komentar);
+komentarCtrl.HapusKomentar(admin, k.Id_komentar);
 Console.WriteLine($"Komentar aktif setelah dihapus: {komentarCtrl.DaftarKomentar(1).Count}");
 
 akunCtrl.NonaktifkanAkun(owner, admin.Id_akun);

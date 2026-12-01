@@ -2,7 +2,7 @@ using MyMyIwak.Models.Interfaces;
 
 namespace MyMyIwak.Models
 {
-    internal class Owner : Admin, IPengelolaAkun
+    internal class Owner : Akun, IPengelolaAkun
     {
         public Owner(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active)
             : base(id_akun, username, nama_lengkap, password, no_telepon, alamat, is_active)
