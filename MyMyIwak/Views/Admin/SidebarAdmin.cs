@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 
 namespace MyMyIwak.Views.Admin
@@ -13,6 +8,42 @@ namespace MyMyIwak.Views.Admin
         public SidebarAdmin()
         {
             InitializeComponent();
+            btnDashboard.Click += (s, e) => PindahHalaman(new DashboardAdmin());
+            btnKelolaInventarisIkan.Click += (s, e) => PindahHalaman(new KelolaInventarisIkan());
+            btnTransaksi.Click += (s, e) => PindahHalaman(new Transaksi());
+            btnKomentar.Click += (s, e) => PindahHalaman(new Komentar());
+            btnPengiriman.Click += (s, e) => PindahHalaman(new Pengiriman());
+            btnLogout.Click += btnLogout_Click;
+        }
+
+        private void PindahHalaman(Form formTujuan)
+        {
+            Form? asal = this.FindForm();
+            if (asal == null) return;
+            if (asal.GetType() == formTujuan.GetType())
+            {
+                formTujuan.Dispose();
+                return;
+            }
+
+            asal.Hide();
+            using (formTujuan)
+            {
+                formTujuan.ShowDialog(asal);
+            }
+
+            if (!AppServices.Auth.SudahLogin)
+                asal.Close();
+            else
+                asal.Show();
+        }
+
+        private void btnLogout_Click(object? sender, EventArgs e)
+        {
+            if (AppServices.Auth.SudahLogin)
+                AppServices.Auth.Logout();
+
+            this.FindForm()?.Close();
         }
     }
 }

@@ -73,6 +73,16 @@ namespace MyMyIwak.Views.Customer
             }
 
             // TODO: UPDATE data customer di database
+            var akun = AppServices.Auth.AkunLogin;
+            if (akun != null)
+            {
+                AppServices.Akun.UbahProfil(
+                    akun, 
+                    txtPNama.Text.Trim(),
+                    hp,
+                    txtPAlamat.Text.Trim());
+
+            }
 
             NamaBaru = txtPNama.Text.Trim();
             EmailBaru = email;
@@ -137,12 +147,21 @@ namespace MyMyIwak.Views.Customer
 
             // TODO: UPDATE password di database (simpan dalam bentuk hash)
 
-            txtLama.Clear();
-            txtBaru.Clear();
-            txtKonf.Clear();
+            var akun = AppServices.Auth.AkunLogin;
+            if (akun == null) return;
 
-            MessageBox.Show("Password berhasil diganti.", "Berhasil",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                AppServices.Akun.GantiPassword(akun, txtLama.Text, txtBaru.Text);
+                txtLama.Clear();
+                txtBaru.Clear();
+                txtKonf.Clear();
+                MessageBox.Show("Password berhasil diganti.", "Berhasil");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Gagal");
+            }
         }
     }
 }

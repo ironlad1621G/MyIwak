@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 
 namespace MyMyIwak.Views.Customer
@@ -13,7 +8,19 @@ namespace MyMyIwak.Views.Customer
         public ProfilSaya()
         {
             InitializeComponent();
-            TampilkanProfil("Ahmad Fauzi", "ahmadf", "081234567890", "Jl. Melati");
+            MuatProfil();
+        }
+
+        private void MuatProfil()
+        {
+            var akun = AppServices.Auth.AkunLogin;
+            if (akun == null) return;
+
+            TampilkanProfil(
+                akun.Nama_lengkap,
+                akun.Username,
+                akun.No_telepon,
+                akun.Alamat);
         }
 
         public void TampilkanProfil(
@@ -28,33 +35,28 @@ namespace MyMyIwak.Views.Customer
             lblAlamat.Text = alamat;
         }
 
-        private void label5_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void lblNamaLengkap_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void lblUsername_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void lblNoTelepon_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void lblAlamat_Click(object sender, EventArgs e)
-        {
-        }
-
         private void btnUbah_Click(object sender, EventArgs e)
         {
+            var akun = AppServices.Auth.AkunLogin;
+            if (akun == null) return;
+
+            using var dlg = new ProfilCustomer(
+                akun.Nama_lengkap,
+                akun.Username + "@myiwak.id",
+                akun.No_telepon,
+                akun.Alamat);
+
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+            {
+                MuatProfil();
+            }
         }
 
-        private void label5_Click_1(object sender, EventArgs e)
-        {
-
-        }
+        private void label5_Click(object sender, EventArgs e) { }
+        private void lblNamaLengkap_Click(object sender, EventArgs e) { }
+        private void lblUsername_Click(object sender, EventArgs e) { }
+        private void lblNoTelepon_Click(object sender, EventArgs e) { }
+        private void lblAlamat_Click(object sender, EventArgs e) { }
+        private void label5_Click_1(object sender, EventArgs e) { }
     }
 }

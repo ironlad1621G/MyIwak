@@ -174,8 +174,8 @@ namespace MyMyIwak.Views.Owner
         internal TextBox txtUsername;
         internal TextBox txtTelepon;
         // TODO: Hubungkan Password dan Alamat saat penyimpanan akun dikerjakan.
-        private TextBox txtPassword;
-        private TextBox txtAlamat;
+        internal TextBox txtPassword;
+        internal TextBox txtAlamat;
         internal Button btnSimpan;
         private Button btnBatal;
     }

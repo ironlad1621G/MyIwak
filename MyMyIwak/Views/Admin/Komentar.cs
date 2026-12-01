@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using MyMyIwak.Models;
 
 namespace MyMyIwak.Views.Admin
 {
@@ -39,33 +40,21 @@ namespace MyMyIwak.Views.Admin
 
         private void IsiData()
         {
-            // Data contoh untuk tampilan.
-            // Nantinya diganti dengan data dari Controller/database.
-            string[,] data =
-            {
-                { "Ahmad", "Ikannya sehat dan bagus semua." },
-                { "David", "Pengirimannya cepat, terima kasih." },
-                { "Beny", "Kualitas ikannya sangat bagus." },
-                { "Dafa", "Tolong diperbaiki pelayanannya." },
-                { "Lingga", "Apakah tersedia ikan ukuran lebih besar?" },
-                { "Rismay", "Saya membeli 5 ikan, tetapi yang datang hanya 2." },
-                { "Hayden", "Bagaimana cara merawat ikan yang baru datang?" },
-                { "Risma", "Packing rapi dan aman." },
-                { "Idrus", "Apakah minggu depan ada stok baru?" },
-                { "Dhani", "Mohon informasi jadwal pengiriman." }
-            };
-
             dgvKomentar.Rows.Clear();
+            int no = 1;
 
-            for (int i = 0; i < data.GetLength(0); i++)
+            foreach (var ikan in AppServices.Ikan.Katalog())
             {
-                dgvKomentar.Rows.Add(
-                    i + 1,
-                    data[i, 0],
-                    data[i, 1],
-                    "Hapus",
-                    "Balas"
-                );
+                var list = AppServices.Komentar.DaftarKomentar(ikan.Id_ikan);
+                foreach (var k in list)
+                {
+                    var penulis = AppServices.AkunRepo.AmbilById(k.Id_akun);
+                    string nama = penulis?.Nama_lengkap ?? "-";
+                    string teks = "[" + ikan.Jenis + "] " + k.Isi;
+
+                    int idx = dgvKomentar.Rows.Add(no++, nama, teks, "Hapus", "Balas");
+                    dgvKomentar.Rows[idx].Tag = k;
+                }
             }
 
             UpdateTotal();
@@ -106,34 +95,30 @@ namespace MyMyIwak.Views.Admin
             }
         }
 
-        private void HapusKomentar(
-            DataGridViewRow baris,
-            string nama)
+        private void HapusKomentar(DataGridViewRow baris, string nama)
         {
-            DialogResult hasil = MessageBox.Show(
+            if (AppServices.Auth.AkunLogin is not Models.Admin admin) return;
+            if (baris.Tag is not Models.Komentar km)
+                return;
+
+            var hasil = MessageBox.Show(
                 this,
                 "Hapus komentar dari " + nama + "?",
                 "Konfirmasi Hapus",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2
-            );
+                MessageBoxIcon.Question);
 
-            if (hasil != DialogResult.Yes)
-                return;
+            if (hasil != DialogResult.Yes) return;
 
-            // Menghapus dari tampilan.
-            // Nantinya sambungkan ke Controller/database.
-            dgvKomentar.Rows.Remove(baris);
-
-            // Susun kembali nomor urut.
-            for (int i = 0; i < dgvKomentar.Rows.Count; i++)
+            try
             {
-                dgvKomentar.Rows[i].Cells["colNo"].Value = i + 1;
+                AppServices.Komentar.HapusKomentar(admin, km.Id_komentar);
+                IsiData();
             }
-
-            UpdateTotal();
-            dgvKomentar.ClearSelection();
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Gagal");
+            }
         }
 
         private void BukaPopupBalasan(
@@ -145,7 +130,8 @@ namespace MyMyIwak.Views.Admin
             Color warnaTeks = Color.FromArgb(40, 50, 65);
 
             // Balasan sementara disimpan pada Tag milik baris.
-            string balasanSebelumnya = baris.Tag as string ?? "";
+            var km = baris.Tag as Models.Komentar;
+            string balasanSebelumnya = "";
 
             using Form popup = new Form
             {
@@ -288,23 +274,20 @@ namespace MyMyIwak.Views.Admin
                     return;
                 }
 
-                // Simpan sementara pada baris tabel.
-                // Nantinya ganti dengan pemanggilan Controller.
-                baris.Tag = balasan;
+                if (AppServices.Auth.AkunLogin is not Models.Admin admin || km == null)
+                    return;
 
-                // Ubah tombol agar terlihat sudah pernah dibalas.
-                baris.Cells["colBalas"].Value = "Lihat Balasan";
-
-                baris.Cells["colBalas"].ToolTipText =
-                    "Balasan admin: " + balasan;
-
-                MessageBox.Show(
-                    popup,
-                    "Balasan tersimpan sementara pada tampilan.",
-                    "Balasan Tersimpan",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                try
+                {
+                    AppServices.Komentar.BalasKomentar(admin, km.Id_komentar, balasan);
+                    MessageBox.Show(popup, "Balasan berhasil dikirim.", "Berhasil");
+                    popup.DialogResult = DialogResult.OK;
+                    IsiData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Gagal");
+                }
 
                 popup.DialogResult = DialogResult.OK;
             };

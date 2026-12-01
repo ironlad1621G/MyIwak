@@ -1,184 +1,185 @@
-
 using System;
-using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
+using MyMyIwak.Models;
 
 namespace MyMyIwak.Views.Owner
 {
     public partial class FormKelolaInventarisIkan : Form
     {
-        private readonly CultureInfo budaya =
-            new CultureInfo("id-ID");
+        private readonly CultureInfo budaya = new CultureInfo("id-ID");
 
         public FormKelolaInventarisIkan()
         {
             InitializeComponent();
-            dgvIkan.Rows.Add(
-            dgvIkan.Rows.Count + 1,
-            "Ikan Cupang",
-            "Air Tawar",
-            "20",
-            "15000"
-);
-
             btnTambahData.Click += btnTambahData_Click;
             dgvIkan.CellContentClick += dgvIkan_CellContentClick;
-
-            IsiDataAwal();
+            MuatData();
         }
 
-        // DATA AWAL
-        private void IsiDataAwal()
+        private Role PeranAktif()
         {
-            TambahBaris("Ikan Cupang", "Merah", 100, 100000);
-            TambahBaris("Ikan Koi", "Kuning", 50, 200000);
-            TambahBaris("Ikan Arwana", "Biru", 20, 300000);
-            TambahBaris("Ikan Molly", "Kuning", 50, 200000);
-            TambahBaris("Ikan Louhan", "Biru", 100, 300000);
-            TambahBaris("Ikan Neon Tetra", "Merah", 20, 100000);
-            TambahBaris("Ikan Platy", "Kuning", 50, 200000);
+            return AppServices.Auth.AkunLogin?.Role ?? Role.Owner;
         }
 
-        // MENAMBAHKAN DATA
-        private void TambahBaris(
-            string jenis, string warna, int stok, decimal harga)
+        private void MuatData()
         {
-            dgvIkan.Rows.Add(
-                dgvIkan.Rows.Count + 1,
-                jenis,
-                warna,
-                stok,
-                "Rp. " + harga.ToString("N0", budaya),
-                "Edit",
-                "Hapus"
-            );
-        }
-
-        // BUTTON TAMBAH
-        private void btnTambahData_Click(object sender, EventArgs e)
-        {
-            string[] data = TampilkanFormData();
-
-            if (data != null)
+            dgvIkan.Rows.Clear();
+            var katalog = AppServices.Ikan.Katalog();
+            int no = 1;
+            foreach (Ikan i in katalog)
             {
-                TambahBaris(
-                    data[0],
-                    data[1],
-                    int.Parse(data[2]),
-                    decimal.Parse(data[3], budaya)
+                int idx = dgvIkan.Rows.Add(
+                    no++,
+                    i.Jenis,
+                    i.Warna,
+                    i.Stok,
+                    "Rp. " + i.Harga.ToString("N0", budaya),
+                    "Edit",
+                    "Hapus"
                 );
+                dgvIkan.Rows[idx].Tag = i;
             }
         }
 
-        // EDIT DAN HAPUS
-        private void dgvIkan_CellContentClick(
-            object sender, DataGridViewCellEventArgs e)
+        private void btnTambahData_Click(object? sender, EventArgs e)
+        {
+            Ikan? baru = TampilkanFormData(null);
+            if (baru == null) return;
+
+            try
+            {
+                AppServices.Ikan.TambahIkan(PeranAktif(), baru);
+                MuatData();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Gagal");
+            }
+        }
+
+        private void dgvIkan_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
+            var ikan = dgvIkan.Rows[e.RowIndex].Tag as Ikan;
+            if (ikan == null) return;
+
             string kolom = dgvIkan.Columns[e.ColumnIndex].Name;
-            DataGridViewRow row = dgvIkan.Rows[e.RowIndex];
 
             if (kolom == "Edit")
             {
-                string harga = row.Cells["Harga"].Value.ToString()
-                    .Replace("Rp. ", "")
-                    .Replace(".", "");
+                Ikan? hasil = TampilkanFormData(ikan);
+                if (hasil == null) return;
 
-                string[] data = TampilkanFormData(new string[]
+                try
                 {
-                    row.Cells["Jenis"].Value.ToString(),
-                    row.Cells["Warna"].Value.ToString(),
-                    row.Cells["Stok"].Value.ToString(),
-                    harga
-                });
+                    Role peran = PeranAktif();
+                    AppServices.Ikan.UbahIkan(
+                        peran,
+                        ikan.Id_ikan,
+                        hasil.Jenis,
+                        hasil.Warna,
+                        hasil.Umur_bulan,
+                        hasil.Deskripsi);
 
-                if (data != null)
+                    if (hasil.Harga != ikan.Harga)
+                        AppServices.Ikan.UbahHarga(
+                            peran,
+                            ikan.Id_ikan,
+                            hasil.Harga);
+
+                    int selisih = hasil.Stok - ikan.Stok;
+                    if (selisih > 0)
+                        AppServices.Ikan.TambahStok(
+                            peran,
+                            ikan.Id_ikan,
+                            selisih);
+
+                    MuatData();
+                }
+                catch (Exception ex)
                 {
-                    row.Cells["Jenis"].Value = data[0];
-                    row.Cells["Warna"].Value = data[1];
-                    row.Cells["Stok"].Value = data[2];
-                    row.Cells["Harga"].Value =
-                        "Rp. " + decimal.Parse(data[3], budaya)
-                        .ToString("N0", budaya);
+                    MessageBox.Show(ex.Message, "Gagal");
                 }
             }
             else if (kolom == "Hapus")
             {
-                DialogResult hasil = MessageBox.Show(
+                var konf = MessageBox.Show(
                     "Yakin ingin menghapus data ini?",
                     "Konfirmasi Hapus",
                     MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question
-                );
+                    MessageBoxIcon.Question);
 
-                if (hasil == DialogResult.Yes)
+                if (konf != DialogResult.Yes)
+                    return;
+
+                try
                 {
-                    dgvIkan.Rows.RemoveAt(e.RowIndex);
-                    PerbaruiNomor();
+                    AppServices.Ikan.HapusIkan(PeranAktif(), ikan.Id_ikan);
+                    MuatData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Gagal");
                 }
             }
         }
 
-        // NOMOR OTOMATIS
-        private void PerbaruiNomor()
-        {
-            for (int i = 0; i < dgvIkan.Rows.Count; i++)
-                dgvIkan.Rows[i].Cells["No"].Value = i + 1;
-        }
-
-        // FORM TAMBAH DAN EDIT
-        private string[] TampilkanFormData(string[] data = null)
+        private Ikan? TampilkanFormData(Ikan? lama)
         {
             using var form = new FormDataIkan();
-            form.Text = data == null ? "Tambah Data Ikan" : "Edit Data Ikan";
-            TextBox[] input = { form.txtJenis, form.txtWarna, form.txtStok, form.txtHarga };
-            if (data != null)
-                for (int i = 0; i < input.Length; i++)
-                    input[i].Text = data[i];
+            bool modeEdit = lama != null;
+            form.Text = modeEdit ? "Edit Data Ikan" : "Tambah Data Ikan";
 
-            Button simpan = form.btnSimpan;
-            simpan.Enabled = true;
-
-            simpan.Click += (s, e) =>
+            if (modeEdit && lama != null)
             {
-                int stok;
-                decimal harga;
+                form.txtJenis.Text = lama.Jenis;
+                form.txtWarna.Text = lama.Warna;
+                form.txtStok.Text = lama.Stok.ToString();
+                form.txtHarga.Text = lama.Harga.ToString();
+                form.numUmur.Value = Math.Min(
+                    form.numUmur.Maximum,
+                    Math.Max(form.numUmur.Minimum, lama.Umur_bulan));
+                form.txtDeskripsi.Text = lama.Deskripsi;
+            }
 
-                if (string.IsNullOrWhiteSpace(input[0].Text) ||
-                    string.IsNullOrWhiteSpace(input[1].Text) ||
-                    !int.TryParse(input[2].Text, out stok) ||
-                    !decimal.TryParse(input[3].Text,
-                        NumberStyles.Number, budaya, out harga) ||
-                    stok < 0 || harga < 0)
+            form.btnSimpan.Enabled = true;
+            form.btnSimpan.Click += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(form.txtJenis.Text) ||
+                    string.IsNullOrWhiteSpace(form.txtWarna.Text) ||
+                    !int.TryParse(form.txtStok.Text, out int st) ||
+                    !long.TryParse(form.txtHarga.Text.Replace(".", ""), out long hg) ||
+                    st < 0 || hg < 0)
                 {
-                    MessageBox.Show(
-                        "Isi semua data dengan benar. Stok dan harga harus angka.",
-                        "Peringatan",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    MessageBox.Show("Isi semua data dengan benar.", "Peringatan");
                     return;
                 }
-
                 form.DialogResult = DialogResult.OK;
                 form.Close();
             };
 
-            if (form.ShowDialog(this) == DialogResult.OK)
+            if (form.ShowDialog(this) != DialogResult.OK)
+                return null;
+
+            int idBaru = lama?.Id_ikan ?? 1;
+            if (!modeEdit)
             {
-                return new string[]
-                {
-                    input[0].Text.Trim(),
-                    input[1].Text.Trim(),
-                    input[2].Text,
-                    decimal.Parse(input[3].Text, budaya).ToString(budaya)
-                };
+                while (AppServices.IkanRepo.AmbilById(idBaru) != null)
+                    idBaru++;
             }
 
-            return null;
+            return new Ikan(
+                idBaru,
+                form.txtJenis.Text.Trim(),
+                form.txtWarna.Text.Trim(),
+                (int)form.numUmur.Value,
+                int.Parse(form.txtStok.Text),
+                long.Parse(form.txtHarga.Text.Replace(".", "")),
+                form.txtDeskripsi.Text.Trim(),
+                true);
         }
     }
 }

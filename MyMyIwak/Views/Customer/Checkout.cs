@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MyMyIwak.Models;
+using MyMyIwak.Repositories;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,14 +14,18 @@ namespace MyMyIwak.Views.Customer
     // Data satu barang yang dibeli
     public class ItemCheckout
     {
+        public int IdIkan { get; set; }
         public string Nama { get; set; } = "";
         public int Harga { get; set; }
         public int Jumlah { get; set; }
+        
     }
+
 
     public partial class Checkout : Form
     {
-        private const int Ongkir = 15000;
+        private int ongkir = 20000;
+        private int idLayanan = 1;
         private static readonly CultureInfo Id = new CultureInfo("id-ID");
 
         private List<ItemCheckout> items = new List<ItemCheckout>();
@@ -31,9 +37,11 @@ namespace MyMyIwak.Views.Customer
             InitializeComponent();
         }
 
-        public Checkout(List<ItemCheckout> items) : this()
+        public Checkout(List<ItemCheckout> items, int ongkir = 20000, int idLayanan = 1) : this()
         {
             this.items = items;
+            this.ongkir = ongkir;
+            this.idLayanan = idLayanan;
             IsiPesanan();
         }
 
@@ -55,8 +63,8 @@ namespace MyMyIwak.Views.Customer
             }
 
             lblSub.Text = Rp(subtotal);
-            lblOng.Text = Rp(Ongkir);
-            lblTotal.Text = Rp(subtotal + Ongkir);
+            lblOng.Text = Rp(ongkir);
+            lblTotal.Text = Rp(subtotal + ongkir);
         }
 
         private void lblKembali_Click(object sender, EventArgs e)
@@ -125,12 +133,56 @@ namespace MyMyIwak.Views.Customer
             }
 
             var konfirmasi = MessageBox.Show(
-                "Total pembayaran " + Rp(subtotal + Ongkir) + " via " + cmbMetode.Text + ".\nLanjutkan?",
+                "Total pembayaran " + Rp(subtotal + ongkir) + " via " + cmbMetode.Text + ".\nLanjutkan?",
                 "Konfirmasi Pembayaran",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
             if (konfirmasi != DialogResult.Yes) return;
+
+            if (AppServices.Auth.AkunLogin is Models.Customer cust)
+            {
+                int idTrx = 1;
+                while (AppServices.TransaksiRepo.AmbilById(idTrx) != null)
+                    idTrx++;
+
+                var metode = cmbMetode.SelectedIndex == 2
+                    ? MetodePembayaran.Qris
+                    : MetodePembayaran.TransferBank;
+
+                var trx = new Models.Transaksi(
+                    idTrx,
+                    cust.Id_akun,
+                    DateTime.Now,
+                    metode,
+                    StatusPembayaran.Menunggu,
+                    subtotal + ongkir);
+
+                int idDet = 1;
+                foreach (var it in items)
+                {
+                    trx.TambahDetail(new Detailtransaksi(
+                        idDet++,
+                        idTrx,
+                        it.IdIkan,
+                        it.Jumlah,
+                        it.Harga));
+
+                    var ikan = AppServices.IkanRepo.AmbilById(it.IdIkan);
+                    if (ikan != null && ikan.Stok >= it.Jumlah)
+                        ikan.KurangiStok(it.Jumlah);
+                }
+
+                (AppServices.TransaksiRepo as TransaksiRepositoryMemori)?.Tambah(trx);
+                var kirim = new Models.Pengiriman(
+                    idTrx, idTrx, 1,
+                    txtNama.Text.Trim(),
+                    txtHp.Text.Trim(),
+                    txtAlamat.Text.Trim(),
+                    ongkir,
+                    StatusPengiriman.Menunggu);
+                (AppServices.PengirimanRepo as PengirimanRepositoryMemori)?.Tambah(kirim);
+            }
 
             // (ID transaksi, customer, tanggal, items, alamat, metode, total, status "Menunggu")
 

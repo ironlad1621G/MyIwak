@@ -191,8 +191,8 @@ namespace MyMyIwak.Views
         internal TextBox txtStok;
         internal TextBox txtHarga;
         // TODO: Hubungkan Umur dan Deskripsi saat penyimpanan ikan dikerjakan.
-        private NumericUpDown numUmur;
-        private TextBox txtDeskripsi;
+        internal NumericUpDown numUmur;
+        internal TextBox txtDeskripsi;
         internal Button btnSimpan;
         private Button btnBatal;
     }

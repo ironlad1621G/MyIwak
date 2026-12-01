@@ -1,33 +1,36 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
+using System.Globalization;
 using System.Windows.Forms;
+using MyMyIwak.Models;
 
 namespace MyMyIwak.Views.Customer
 {
     public partial class DetailProduk : Form
     {
+        private int idIkan = 0;
         private int stok = 10;
         private int jumlah = 1;
-        private int harga = 0;   // <-- PERUBAHAN 1: tambah baris ini
+        private int harga = 0;
 
-        // Dibutuhkan agar Designer bisa membuka form ini
         public DetailProduk()
         {
             InitializeComponent();
         }
 
-        public DetailProduk(string nama, int harga, string umur, int stok, string deskripsi, Image foto)
+        public DetailProduk(
+            int idIkan, string nama, int harga,
+            string umur, int stok,
+            string deskripsi, Image? foto)
             : this()
         {
+            this.idIkan = idIkan;
             this.stok = stok;
-            this.harga = harga;  // <-- PERUBAHAN 2: tambah baris ini
+            this.harga = harga;
 
             lblNama.Text = nama;
-            lblHarga.Text = "Rp" + harga.ToString("N0", new System.Globalization.CultureInfo("id-ID"));
+            lblHarga.Text = "Rp" + harga.ToString("N0", new CultureInfo("id-ID"));
             lblUmur.Text = ": " + umur;
             lblStok.Text = ": " + stok;
             lblDesk.Text = ": " + deskripsi;
@@ -35,14 +38,11 @@ namespace MyMyIwak.Views.Customer
             if (foto != null)
             {
                 pnlFoto.BackgroundImage = foto;
-                pnlFoto.Controls.Clear(); // sembunyikan tulisan "Foto Ikan"
+                pnlFoto.Controls.Clear();
             }
         }
 
-        private void lblKembali_Click(object sender, EventArgs e)
-        {
-            Close(); // kembali ke dashboard
-        }
+        private void lblKembali_Click(object sender, EventArgs e) => Close();
 
         private void btnMin_Click(object sender, EventArgs e)
         {
@@ -66,16 +66,44 @@ namespace MyMyIwak.Views.Customer
             }
         }
 
-        // PERUBAHAN 3: isi tombol ini diganti, sekarang membuka Checkout
         private void btnKeranjang_Click(object sender, EventArgs e)
         {
-            var items = new List<ItemCheckout>
-            {
-                new ItemCheckout { Nama = lblNama.Text, Harga = harga, Jumlah = jumlah }
-            };
+            var pilih = MessageBox.Show(
+                "Yes = Tambah ke Keranjang\n" +
+                "No = Langsung Checkout",
+                "Pilih Aksi",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
 
-            var checkout = new Checkout(items);
-            checkout.ShowDialog(this);
+            if (pilih == DialogResult.Yes)
+            {
+                if (AppServices.Auth.AkunLogin is not Models.Customer cust)
+                    return;
+                try
+                {
+                    AppServices.Keranjang.TambahKeKeranjang(cust, idIkan, jumlah);
+                    MessageBox.Show("Berhasil masuk keranjang!", "Berhasil");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Gagal");
+                }
+            }
+            else if (pilih == DialogResult.No)
+            {
+                var items = new List<ItemCheckout>
+                {
+                    new ItemCheckout
+                    {
+                        IdIkan = idIkan,
+                        Nama = lblNama.Text,
+                        Harga = harga,
+                        Jumlah = jumlah
+                    }
+                };
+                using var co = new Checkout(items);
+                co.ShowDialog(this);
+            }
         }
     }
 }

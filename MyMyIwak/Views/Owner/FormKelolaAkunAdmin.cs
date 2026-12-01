@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Drawing;
 using System.Windows.Forms;
+using MyMyIwak.Models;
 
 namespace MyMyIwak.Views.Owner
 {
@@ -9,131 +9,156 @@ namespace MyMyIwak.Views.Owner
         public FormKelolaAkunAdmin()
         {
             InitializeComponent();
-
-            IsiDataAwal();
-            PerbaruiTotal();
-
             btnTambahData.Click += btnTambahData_Click;
             dgvAkun.CellContentClick += dgvAkun_CellContentClick;
+            MuatData();
         }
 
-        // DATA AWAL
-        private void IsiDataAwal()
+        private Models.Owner? AmbilOwner()
         {
-            TambahBaris("Budi Santoso", "budis", "081234567890", true);
-            TambahBaris("Siti Rahayu", "sitir", "081234567891", true);
-            TambahBaris("Ahmad Fauzi", "ahmadf", "081234567892", false);
+            return AppServices.Auth.AkunLogin as Models.Owner;
         }
 
-        private void TambahBaris(string nama, string username, string telepon, bool aktif)
+        private void MuatData()
         {
-            int nomor = dgvAkun.Rows.Count + 1;
+            dgvAkun.Rows.Clear();
+            var owner = AmbilOwner();
+            if (owner == null) return;
 
-            dgvAkun.Rows.Add(
-                nomor,
-                nama,
-                username,
-                telepon,
-                aktif ? "Aktif" : "Nonaktif",
-                "Edit",
-                aktif ? "Nonaktifkan" : "Aktifkan"
-            );
-        }
-
-        private void PerbaruiTotal()
-        {
+            var daftar = AppServices.Akun.DaftarAdmin(owner);
+            int no = 1;
+            foreach (Akun a in daftar)
+            {
+                int idx = dgvAkun.Rows.Add(
+                    no++,
+                    a.Nama_lengkap,
+                    a.Username,
+                    a.No_telepon,
+                    a.Is_active ? "Aktif" : "Nonaktif",
+                    "Edit",
+                    a.Is_active ? "Nonaktifkan" : "Aktifkan"
+                );
+                dgvAkun.Rows[idx].Tag = a;
+            }
             lblTotalAdmin.Text = dgvAkun.Rows.Count.ToString();
         }
 
-        // BUTTON TAMBAH
-        private void btnTambahData_Click(object sender, EventArgs e)
+        private void btnTambahData_Click(object? sender, EventArgs e)
         {
-            string[] data = TampilkanFormData();
+            var owner = AmbilOwner();
+            if (owner == null) return;
 
-            if (data != null)
+            string[]? data = TampilkanFormData(null);
+            if (data == null) return;
+
+            try
             {
-                TambahBaris(data[0], data[1], data[2], true);
-                PerbaruiTotal();
+                AppServices.Akun.TambahAdmin(
+                    owner,
+                    data[1], data[0],
+                    data[3], data[2],
+                    data[4]);
+                MuatData();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Gagal");
             }
         }
 
-        // EDIT DAN AKTIF / NONAKTIF
-        private void dgvAkun_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvAkun_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
+            var owner = AmbilOwner();
+            var akun = dgvAkun.Rows[e.RowIndex].Tag as Akun;
+            if (owner == null || akun == null)
+                return;
+
             string kolom = dgvAkun.Columns[e.ColumnIndex].Name;
-            DataGridViewRow baris = dgvAkun.Rows[e.RowIndex];
 
             if (kolom == "Edit")
             {
-                string[] data = TampilkanFormData(new string[]
-                {
-                    baris.Cells["NamaLengkap"].Value.ToString(),
-                    baris.Cells["Username"].Value.ToString(),
-                    baris.Cells["NoTelepon"].Value.ToString()
-                });
+                string[]? data = TampilkanFormData(
+                    new string[]
+                    {
+                        akun.Nama_lengkap,
+                        akun.Username,
+                        akun.No_telepon,
+                        "",
+                        akun.Alamat
+                    });
 
-                if (data != null)
+                if (data == null) return;
+                try
                 {
-                    baris.Cells["NamaLengkap"].Value = data[0];
-                    baris.Cells["Username"].Value = data[1];
-                    baris.Cells["NoTelepon"].Value = data[2];
+                    AppServices.Akun.UbahProfil(akun, data[0], data[2], data[4]);
+                    MuatData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Gagal");
                 }
             }
             else if (kolom == "StatusAksi")
             {
-                bool aktif = baris.Cells["Status"].Value.ToString() == "Aktif";
+                string tanya = akun.Is_active
+                    ? "Nonaktifkan akun ini?"
+                    : "Aktifkan akun ini?";
 
-                string pertanyaan = aktif
-                    ? "Yakin ingin menonaktifkan akun ini?"
-                    : "Yakin ingin mengaktifkan akun ini?";
-
-                DialogResult hasil = MessageBox.Show(
-                    pertanyaan,
+                var hasil = MessageBox.Show(
+                    tanya,
                     "Konfirmasi",
                     MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question
-                );
+                    MessageBoxIcon.Question);
 
-                if (hasil == DialogResult.Yes)
+                if (hasil != DialogResult.Yes)
+                    return;
+
+                try
                 {
-                    bool aktifBaru = !aktif;
-                    baris.Cells["Status"].Value = aktifBaru ? "Aktif" : "Nonaktif";
-                    baris.Cells["StatusAksi"].Value = aktifBaru ? "Nonaktifkan" : "Aktifkan";
+                    if (akun.Is_active)
+                        AppServices.Akun.NonaktifkanAkun(owner, akun.Id_akun);
+                    else
+                        AppServices.Akun.AktifkanAkun(owner, akun.Id_akun);
+                    MuatData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Gagal");
                 }
             }
         }
 
-        // FORM TAMBAH DAN EDIT
-        private string[] TampilkanFormData(string[] data = null)
+        private string[]? TampilkanFormData(string[]? data)
         {
             using var form = new FormTambahAkunAdmin();
-            form.Text = data == null ? "Tambah Akun Admin" : "Edit Akun Admin";
-            TextBox[] input = { form.txtNamaLengkap, form.txtUsername, form.txtTelepon };
-            if (data != null)
-                for (int i = 0; i < input.Length; i++)
-                    input[i].Text = data[i];
+            bool modeEdit = data != null;
+            form.Text = modeEdit ? "Edit Akun Admin" : "Tambah Akun Admin";
 
-            Button simpan = form.btnSimpan;
-            simpan.Enabled = true;
-
-            simpan.Click += (s, e) =>
+            if (modeEdit && data != null)
             {
-                if (string.IsNullOrWhiteSpace(input[0].Text) ||
-                    string.IsNullOrWhiteSpace(input[1].Text) ||
-                    string.IsNullOrWhiteSpace(input[2].Text))
+                form.txtNamaLengkap.Text = data[0];
+                form.txtUsername.Text = data[1];
+                form.txtUsername.ReadOnly = true;
+                form.txtTelepon.Text = data[2];
+                form.txtPassword.Enabled = false;
+                form.txtAlamat.Text = data[4];
+            }
+
+            form.btnSimpan.Enabled = true;
+            form.btnSimpan.Click += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(form.txtNamaLengkap.Text) ||
+                    string.IsNullOrWhiteSpace(form.txtUsername.Text) ||
+                    string.IsNullOrWhiteSpace(form.txtTelepon.Text) ||
+                    string.IsNullOrWhiteSpace(form.txtAlamat.Text) ||
+                    (!modeEdit && string.IsNullOrWhiteSpace(form.txtPassword.Text)))
                 {
-                    MessageBox.Show(
-                        "Isi semua data dengan benar.",
-                        "Peringatan",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    MessageBox.Show("Isi semua data dengan benar.", "Peringatan");
                     return;
                 }
-
                 form.DialogResult = DialogResult.OK;
                 form.Close();
             };
@@ -142,21 +167,17 @@ namespace MyMyIwak.Views.Owner
             {
                 return new string[]
                 {
-                    input[0].Text.Trim(),
-                    input[1].Text.Trim(),
-                    input[2].Text.Trim()
+                    form.txtNamaLengkap.Text.Trim(),
+                    form.txtUsername.Text.Trim(),
+                    form.txtTelepon.Text.Trim(),
+                    form.txtPassword.Text,
+                    form.txtAlamat.Text.Trim()
                 };
             }
-
             return null;
         }
 
-        private void label2_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void lblTotalAdmin_Click(object sender, EventArgs e)
-        {
-        }
+        private void label2_Click(object sender, EventArgs e) { }
+        private void lblTotalAdmin_Click(object sender, EventArgs e) { }
     }
 }

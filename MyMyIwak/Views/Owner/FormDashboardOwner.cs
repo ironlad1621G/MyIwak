@@ -5,6 +5,8 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using System.Linq;
+using MyMyIwak.Models;
 
 namespace MyMyIwak.Views
 {
@@ -13,6 +15,8 @@ namespace MyMyIwak.Views
         public FormDashboardOwner()
         {
             InitializeComponent();
+            this.Activated += (s, e) =>
+            MuatRingkasan();
         }
 
         public void TampilkanDashboardOwner(
@@ -35,6 +39,19 @@ namespace MyMyIwak.Views
 
         private void FormDashboardOwner_Load(object sender, EventArgs e)
         {
+            MuatRingkasan();
+        }
+
+        private void MuatRingkasan()
+        {
+            if (AppServices.Auth.AkunLogin is not Models.Owner owner)
+                return;
+
+            var daftarAdmin = AppServices.Akun.DaftarAdmin(owner);
+            var katalog = AppServices.Ikan.Katalog();
+            int totalStok = katalog.Sum(ikan => ikan.Stok);
+
+            TampilkanDashboardOwner(daftarAdmin.Count, katalog.Count, totalStok);
         }
 
         private void panel2_Paint(object sender, PaintEventArgs e)

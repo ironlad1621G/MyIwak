@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
+using MyMyIwak.Models;
 
 namespace MyMyIwak.Views.Customer
 {
@@ -18,20 +15,28 @@ namespace MyMyIwak.Views.Customer
 
         private void PasangKlikIkan()
         {
-            // Ikan 1: Cupang Biru
-            SiapkanKlik(new Control[] { panel4, label1 }, () =>
-                BukaDetail("Ikan Cupang Biru", 25000, "3 bulan", 10,
-                           "Nanti dah isi deskripsinya", panel4.BackgroundImage));
+            var katalog = AppServices.Ikan.Katalog();
+            Panel[] panels = { panel4, panel5, panel6 };
+            Label[] labels = { label1, label3, label2 };
 
-            // Ikan 2: Cupang Hijau
-            SiapkanKlik(new Control[] { panel5, label3 }, () =>
-                BukaDetail("Ikan Cupang Hijau", 35000, "3 bulan", 8,
-                           "Nanti dah isi deskripsinya", panel5.BackgroundImage));
+            for (int i = 0; i < panels.Length; i++)
+            {
+                if (i < katalog.Count)
+                {
+                    Ikan ikan = katalog[i];
+                    Image? foto = panels[i].BackgroundImage;
+                    labels[i].Text = ikan.Jenis;
 
-            // Ikan 3: Cupang Orange
-            SiapkanKlik(new Control[] { panel6, label2 }, () =>
-                BukaDetail("Ikan Cupang Orange", 45000, "4 bulan", 5,
-                           "Nanti dah isi deskripsinya", panel6.BackgroundImage));
+                    SiapkanKlik(
+                        new Control[] { panels[i], labels[i] },
+                        () => BukaDetail(ikan, foto));
+                }
+                else
+                {
+                    panels[i].Visible = false;
+                    labels[i].Visible = false;
+                }
+            }
         }
 
         private void SiapkanKlik(Control[] kontrol, Action aksi)
@@ -43,10 +48,17 @@ namespace MyMyIwak.Views.Customer
             }
         }
 
-        private void BukaDetail(string nama, int harga, string umur, int stok, string deskripsi, Image foto)
+        private void BukaDetail(Ikan ikan, Image? foto)
         {
-            var detail = new DetailProduk(nama, harga, umur, stok, deskripsi, foto);
-            detail.FormClosed += (s, e) => this.Show(); // dashboard muncul lagi saat detail ditutup
+            var detail = new DetailProduk(
+                ikan.Id_ikan,
+                ikan.Jenis,
+                (int)ikan.Harga,
+                ikan.Umur_bulan + " bulan",
+                ikan.Stok,
+                ikan.Deskripsi,
+                foto);
+            detail.FormClosed += (s, e) => this.Show();
             detail.Show();
             this.Hide();
         }
