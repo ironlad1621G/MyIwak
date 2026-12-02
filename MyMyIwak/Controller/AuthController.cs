@@ -50,6 +50,8 @@ namespace MyMyIwak.Controllers
                 throw new UnauthorizedAccessException("Akun ini sudah dinonaktifkan.");
             }
 
+            // Menyimpan ulang juga mengubah password akun lama menjadi hash PBKDF2.
+            akunRepo.Update(akun);
             akunLogin = akun;
             return akun;
         }

@@ -8,11 +8,34 @@ using System.Windows.Forms;
 
 namespace MyMyIwak.Views
 {
-    public partial class TampilanAwal : Form
+    public partial class FormTampilanAwal : Form
     {
-        public TampilanAwal()
+        public FormTampilanAwal()
         {
             InitializeComponent();
+        }
+
+        private void PindahHalaman(Form formTujuan)
+        {
+            using (formTujuan)
+            {
+                formTujuan.ShowDialog(this);
+            }
+        }
+
+        private void button1_Click(object? sender, EventArgs e)
+        {
+            PindahHalaman(new FormLogin());
+        }
+
+        private void button2_Click(object? sender, EventArgs e)
+        {
+            PindahHalaman(new FormDaftar());
+        }
+
+        private void FormTampilanAwal_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

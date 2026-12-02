@@ -1,6 +1,6 @@
 namespace MyMyIwak.Models
 {
-    internal abstract class Akun : EntitasAktif
+    internal abstract class Akun
     {
         private string username = "";
         private string nama_lengkap = "";
@@ -8,10 +8,12 @@ namespace MyMyIwak.Models
         private string no_telepon = "";
         private string alamat = "";
 
-        public int Id_akun
-        {
-            get { return Id; }
-        }
+        internal string PasswordTersimpan => password;
+
+        public int Id_akun { get; private set; }
+
+        public bool Is_active { get; private set; }
+
         public string Username
         {
             get { return username; }
@@ -21,12 +23,10 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Username tidak boleh kosong");
                 }
-                else
-                {
-                    username = value;
-                }
+                username = value;
             }
         }
+
         public string Nama_lengkap
         {
             get { return nama_lengkap; }
@@ -36,12 +36,10 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Nama lengkap tidak boleh kosong");
                 }
-                else
-                {
-                    nama_lengkap = value;
-                }
+                nama_lengkap = value;
             }
         }
+
         public string No_telepon
         {
             get { return no_telepon; }
@@ -51,12 +49,10 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Nomor telepon tidak boleh kosong");
                 }
-                else
-                {
-                    no_telepon = value;
-                }
+                no_telepon = value;
             }
         }
+
         public string Alamat
         {
             get { return alamat; }
@@ -66,23 +62,36 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Alamat tidak boleh kosong");
                 }
-                else
-                {
-                    alamat = value;
-                }
+                alamat = value;
             }
         }
 
         public abstract Role Role { get; }
 
-        protected Akun(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active)
-            : base(id_akun, is_active)
+        protected Akun(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active, bool passwordSudahHash = false)
         {
-            this.Username = username;
-            this.Nama_lengkap = nama_lengkap;
+            if (id_akun < 0)
+            {
+                throw new ArgumentException("ID tidak boleh negatif");
+            }
+
+            Id_akun = id_akun;
+            Is_active = is_active;
+            Username = username;
+            Nama_lengkap = nama_lengkap;
             SetPassword(password);
-            this.No_telepon = no_telepon;
-            this.Alamat = alamat;
+            No_telepon = no_telepon;
+            Alamat = alamat;
+        }
+
+        public void Nonaktifkan()
+        {
+            Is_active = false;
+        }
+
+        public void Aktifkan()
+        {
+            Is_active = true;
         }
 
         public bool CekPassword(string input)
@@ -112,12 +121,18 @@ namespace MyMyIwak.Models
             {
                 throw new ArgumentException("Password tidak boleh kosong");
             }
+
             password = value;
         }
 
-        public override string Deskripsikan()
+        public virtual string Deskripsikan()
         {
             return $"[{Role}] {Nama_lengkap} (@{Username})";
+        }
+
+        public override string ToString()
+        {
+            return Deskripsikan();
         }
     }
 }

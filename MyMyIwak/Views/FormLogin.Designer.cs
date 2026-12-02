@@ -28,99 +28,82 @@
         /// </summary>
         private void InitializeComponent()
         {
-            label2 = new Label();
             tbUsername = new TextBox();
             tbPassword = new TextBox();
-            label3 = new Label();
-            label4 = new Label();
             btnLogin = new Button();
+            btnKeluar = new Button();
             SuspendLayout();
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.BackColor = Color.White;
-            label2.FlatStyle = FlatStyle.System;
-            label2.Font = new Font("Segoe UI Semibold", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label2.Location = new Point(375, 105);
-            label2.Name = "label2";
-            label2.Size = new Size(179, 31);
-            label2.TabIndex = 1;
-            label2.Text = "Selamat Datang";
-            label2.Click += label2_Click;
             // 
             // tbUsername
             // 
-            tbUsername.Location = new Point(375, 172);
+            tbUsername.Font = new Font("Segoe UI", 32.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            tbUsername.Location = new Point(865, 437);
             tbUsername.Name = "tbUsername";
-            tbUsername.Size = new Size(347, 27);
-            tbUsername.TabIndex = 2;
+            tbUsername.Size = new Size(921, 65);
+            tbUsername.TabIndex = 1;
+            tbUsername.TextChanged += tbUsername_TextChanged;
             // 
             // tbPassword
             // 
-            tbPassword.Location = new Point(375, 225);
+            tbPassword.Font = new Font("Segoe UI", 32.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            tbPassword.Location = new Point(865, 563);
             tbPassword.Name = "tbPassword";
-            tbPassword.Size = new Size(347, 27);
-            tbPassword.TabIndex = 3;
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.BackColor = Color.White;
-            label3.FlatStyle = FlatStyle.System;
-            label3.Location = new Point(375, 149);
-            label3.Name = "label3";
-            label3.Size = new Size(75, 20);
-            label3.TabIndex = 4;
-            label3.Text = "Username";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.BackColor = Color.White;
-            label4.FlatStyle = FlatStyle.System;
-            label4.Location = new Point(375, 202);
-            label4.Name = "label4";
-            label4.Size = new Size(70, 20);
-            label4.TabIndex = 5;
-            label4.Text = "Password";
+            tbPassword.Size = new Size(921, 65);
+            tbPassword.TabIndex = 2;
+            tbPassword.TextChanged += tbPassword_TextChanged;
             // 
             // btnLogin
             // 
             btnLogin.BackColor = Color.FromArgb(255, 128, 0);
-            btnLogin.FlatStyle = FlatStyle.Flat;
-            btnLogin.Location = new Point(375, 268);
+            btnLogin.Cursor = Cursors.Hand;
+            btnLogin.FlatStyle = FlatStyle.Popup;
+            btnLogin.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogin.ForeColor = Color.White;
+            btnLogin.Location = new Point(862, 655);
             btnLogin.Name = "btnLogin";
-            btnLogin.Size = new Size(347, 29);
-            btnLogin.TabIndex = 6;
+            btnLogin.Size = new Size(922, 67);
+            btnLogin.TabIndex = 7;
             btnLogin.Text = "Login";
             btnLogin.UseVisualStyleBackColor = false;
+            btnLogin.Click += btnLogin_Click;
+            // 
+            // btnKeluar
+            // 
+            btnKeluar.BackColor = Color.FromArgb(255, 128, 0);
+            btnKeluar.Cursor = Cursors.Hand;
+            btnKeluar.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnKeluar.ForeColor = Color.White;
+            btnKeluar.Location = new Point(62, 947);
+            btnKeluar.Name = "btnKeluar";
+            btnKeluar.Size = new Size(131, 42);
+            btnKeluar.TabIndex = 8;
+            btnKeluar.Text = "Keluar";
+            btnKeluar.UseVisualStyleBackColor = false;
+            btnKeluar.Click += btnKeluar_Click;
             // 
             // FormLogin
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackgroundImage = Properties.Resources.Login__2_;
-            BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(800, 450);
+            BackgroundImage = Properties.Resources.Login;
+            BackgroundImageLayout = ImageLayout.None;
+            ClientSize = new Size(1904, 1041);
+            Controls.Add(btnKeluar);
             Controls.Add(btnLogin);
-            Controls.Add(label4);
-            Controls.Add(label3);
             Controls.Add(tbPassword);
             Controls.Add(tbUsername);
-            Controls.Add(label2);
             Name = "FormLogin";
             Text = "FormLogin";
+            Load += FormLogin_Load;
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
-        private Label label2;
+
         private TextBox tbUsername;
         private TextBox tbPassword;
-        private Label label3;
-        private Label label4;
         private Button btnLogin;
+        private Button btnKeluar;
     }
 }

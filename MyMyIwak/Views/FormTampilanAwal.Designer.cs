@@ -1,6 +1,6 @@
 ﻿namespace MyMyIwak.Views
 {
-    partial class TampilanAwal
+    partial class FormTampilanAwal
     {
         /// <summary>
         /// Required designer variable.
@@ -35,36 +35,46 @@
             // btnLogin
             // 
             btnLogin.BackColor = Color.FromArgb(255, 128, 0);
-            btnLogin.FlatStyle = FlatStyle.Flat;
-            btnLogin.Location = new Point(278, 316);
+            btnLogin.Cursor = Cursors.Hand;
+            btnLogin.FlatStyle = FlatStyle.Popup;
+            btnLogin.Font = new Font("Segoe UI", 24F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogin.ForeColor = Color.White;
+            btnLogin.Location = new Point(609, 738);
             btnLogin.Name = "btnLogin";
-            btnLogin.Size = new Size(94, 29);
+            btnLogin.Size = new Size(324, 80);
             btnLogin.TabIndex = 0;
             btnLogin.Text = "Login";
             btnLogin.UseVisualStyleBackColor = false;
+            btnLogin.Click += button1_Click;
             // 
             // btnDaftar
             // 
             btnDaftar.BackColor = Color.FromArgb(255, 128, 0);
-            btnDaftar.FlatStyle = FlatStyle.Flat;
-            btnDaftar.Location = new Point(425, 316);
+            btnDaftar.Cursor = Cursors.Hand;
+            btnDaftar.FlatStyle = FlatStyle.Popup;
+            btnDaftar.Font = new Font("Segoe UI", 24F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnDaftar.ForeColor = Color.White;
+            btnDaftar.Location = new Point(986, 738);
             btnDaftar.Name = "btnDaftar";
-            btnDaftar.Size = new Size(94, 29);
+            btnDaftar.Size = new Size(324, 80);
             btnDaftar.TabIndex = 1;
             btnDaftar.Text = "Daftar";
             btnDaftar.UseVisualStyleBackColor = false;
+            btnDaftar.Click += button2_Click;
             // 
-            // TampilanAwal
+            // FormTampilanAwal
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackgroundImage = Properties.Resources.Tampilan_Awal__3_;
-            BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(800, 450);
+            BackgroundImage = Properties.Resources.Tampilan_Awal;
+            BackgroundImageLayout = ImageLayout.None;
+            ClientSize = new Size(1904, 1041);
             Controls.Add(btnDaftar);
             Controls.Add(btnLogin);
-            Name = "TampilanAwal";
-            Text = "TampilanAwal";
+            DoubleBuffered = true;
+            Name = "FormTampilanAwal";
+            Text = "FormTampilanAwal";
+            Load += FormTampilanAwal_Load;
             ResumeLayout(false);
         }
 

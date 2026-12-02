@@ -1,11 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MyMyIwak.Models
 {
-    public class Ikan : EntitasAktif
+    public class Ikan
     {
+        private bool is_active;
         private string jenis = "";
         private string warna = "";
         private int umur_bulan;
@@ -13,10 +12,14 @@ namespace MyMyIwak.Models
         private long harga;
         private string deskripsi = "";
 
-        public int Id_ikan
+        public int Id_ikan { get; private set; }
+
+        public bool Is_active
         {
-            get { return Id; }
+            get { return is_active; }
+            private set { is_active = value; }
         }
+
         public string Jenis
         {
             get { return jenis; }
@@ -26,12 +29,10 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Jenis ikan tidak boleh kosong");
                 }
-                else
-                {
-                    jenis = value;
-                }
+                jenis = value;
             }
         }
+
         public string Warna
         {
             get { return warna; }
@@ -41,114 +42,116 @@ namespace MyMyIwak.Models
                 {
                     throw new ArgumentException("Warna ikan tidak boleh kosong");
                 }
-                else
-                {
-                    warna = value;
-                }
+                warna = value;
             }
         }
+
         public int Umur_bulan
         {
             get { return umur_bulan; }
             set
             {
-                if (value >= 0)
-                {
-                    umur_bulan = value;
-                }
-                else
+                if (value < 0)
                 {
                     throw new ArgumentException("Umur tidak mungkin kurang dari 0");
                 }
+                umur_bulan = value;
             }
         }
+
         public int Stok
         {
             get { return stok; }
             private set
             {
-                if (value >= 0)
-                {
-                    stok = value;
-                }
-                else
+                if (value < 0)
                 {
                     throw new ArgumentException("Stok tidak boleh kurang dari 0");
                 }
+                stok = value;
             }
-            
         }
+
         public long Harga
         {
             get { return harga; }
             set
             {
-                if (value >= 0)
-                {
-                    harga = value;
-                }
-                else
+                if (value < 0)
                 {
                     throw new ArgumentException("Harga tidak boleh kurang dari 0");
                 }
+                harga = value;
             }
         }
+
         public string Deskripsi
         {
             get { return deskripsi; }
             set { deskripsi = value; }
         }
-        public Ikan(int id_ikan, string jenis, string warna, int umur_bulan, int stok, long harga, string deskripsi, Boolean is_active)
-            : base(id_ikan, is_active)
+
+        public Ikan(int id_ikan, string jenis, string warna, int umur_bulan, int stok, long harga, string deskripsi, bool is_active)
         {
-            this.Jenis = jenis;
-            this.Warna = warna;
-            this.Umur_bulan = umur_bulan;
-            this.Stok = stok;
-            this.Harga = harga;
-            this.Deskripsi = deskripsi;
+            if (id_ikan < 0)
+            {
+                throw new ArgumentException("ID tidak boleh negatif");
+            }
+
+            Id_ikan = id_ikan;
+            Is_active = is_active;
+            Jenis = jenis;
+            Warna = warna;
+            Umur_bulan = umur_bulan;
+            Stok = stok;
+            Harga = harga;
+            Deskripsi = deskripsi;
         }
+
         public void TambahStok(int jumlah)
         {
-            if (jumlah > 0)
-            {
-                Stok += jumlah;
-            }
-            else
+            if (jumlah <= 0)
             {
                 throw new ArgumentException("Jumlah yang ditambahkan harus lebih besar dari 0");
             }
+            Stok += jumlah;
         }
+
         public void KurangiStok(int jumlah)
         {
-            if (jumlah > 0)
-            {
-                if (Stok - jumlah >= 0)
-                {
-                    Stok -= jumlah;
-                }
-                else
-                {
-                    throw new ArgumentException("Stok tidak boleh kurang dari 0");
-                }
-            }
-            else
+            if (jumlah <= 0)
             {
                 throw new ArgumentException("Jumlah yang dikurangi harus lebih besar dari 0");
             }
+            if (Stok - jumlah < 0)
+            {
+                throw new ArgumentException("Stok tidak boleh kurang dari 0");
+            }
+            Stok -= jumlah;
         }
-        public override void Nonaktifkan()
+
+        public void Nonaktifkan()
         {
             if (!Is_active)
             {
                 throw new InvalidOperationException("Ikan ini sudah dihapus.");
             }
-            base.Nonaktifkan();
+            Is_active = false;
         }
 
-        public override string Deskripsikan()
+        public void Aktifkan()
+        {
+            Is_active = true;
+        }
+
+        public string Deskripsikan()
         {
             return $"Ikan {Jenis} ({Warna}, {Umur_bulan} bln) - Rp {Harga:N0} - stok {Stok}";
+        }
+
+        public override string ToString()
+        {
+            return Deskripsikan();
         }
     }
 }

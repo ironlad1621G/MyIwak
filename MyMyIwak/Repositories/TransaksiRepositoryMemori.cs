@@ -6,6 +6,19 @@ namespace MyMyIwak.Repositories
     {
         private readonly List<Transaksi> data = new();
 
+        public int IdBerikutnya()
+        {
+            int max = 0;
+            foreach (var t in data)
+                if (t.IdTransaksi > max) max = t.IdTransaksi;
+            return max + 1;
+        }
+
+        public void BuatPesanan(Transaksi transaksi, Pengiriman pengiriman)
+        {
+            data.Add(transaksi);
+        }
+
         public void Tambah(Transaksi transaksi)
         {
             data.Add(transaksi);

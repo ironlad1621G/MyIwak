@@ -6,6 +6,14 @@ namespace MyMyIwak.Repositories
     {
         private readonly List<Pengiriman> data = new();
 
+        public int IdBerikutnya()
+        {
+            int max = 0;
+            foreach (var p in data)
+                if (p.IdPengiriman > max) max = p.IdPengiriman;
+            return max + 1;
+        }
+
         public void Tambah(Pengiriman pengiriman)
         {
             data.Add(pengiriman);
