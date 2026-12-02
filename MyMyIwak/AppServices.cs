@@ -14,7 +14,7 @@ namespace MyMyIwak
         public static ILayananPengirimanRepository LayananRepo { get; }
         public static ITransaksiRepository TransaksiRepo { get; }
         public static IPengirimanRepository PengirimanRepo { get; }
-
+        public static IFotoIkanRepositories FotoIkanRepo { get; }
         public static SetupController Setup { get; }
         public static AuthController Auth { get; }
         public static AkunController Akun { get; }
@@ -26,10 +26,10 @@ namespace MyMyIwak
 
         static AppServices()
         {
-            // Siapkan tabel (termasuk migrasi ringan) sebelum repository digunakan.
             DbInit.CreateTables();
 
             var db = new DbConn();
+            FotoIkanRepo = new FotoIkanRepositoriesPostgres(db);
             AkunRepo = new AkunRepositoryPostgres(db);
             IkanRepo = new IkanRepositoryPostgres(db);
             KeranjangRepo = new KeranjangRepositoryPostgres(db);
@@ -52,7 +52,6 @@ namespace MyMyIwak
 
         private static void IsiDataAwal()
         {
-            // Akun contoh hanya dibuat ketika database belum memiliki Owner.
             if (Setup.PerluSetup())
             {
                 Owner owner = Setup.BuatOwnerPertama("owner", "Pak Owner", "owner123", "081111111111", "Surabaya");
