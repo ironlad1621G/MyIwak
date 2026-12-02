@@ -10,21 +10,40 @@ namespace MyMyIwak.Views.Admin
         public DashboardAdmin()
         {
             InitializeComponent();
-            this.Load += (s, e) => MuatRingkasan();
-            this.Activated += (s, e) => MuatRingkasan();
+            Text = "MyIwak - Dashboard Admin";
+            StartPosition = FormStartPosition.CenterScreen;
+
+            Load += (s, e) => MuatRingkasan();
+            Activated += (s, e) => MuatRingkasan();
         }
 
         private void MuatRingkasan()
         {
             var katalog = AppServices.Ikan.Katalog();
-            int totalKomentar = katalog.Sum(i =>
-                AppServices.Komentar.DaftarKomentar(i.Id_ikan).Count);
+            int totalKomentar = 0;
 
-            int totalKirim =
-                AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Menunggu).Count
-                + AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Dikemas).Count
-                + AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Dikirim).Count
-                + AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Diterima).Count;
+            foreach (var i in katalog)
+            {
+                var komens = AppServices.Komentar.DaftarKomentar(i.Id_ikan);
+                foreach (var k in komens)
+                {
+                    var penulis = AppServices.AkunRepo.AmbilById(k.Id_akun);
+                    if (penulis?.Role == Role.Customer)
+                        totalKomentar++;
+                }
+            }
+
+            var semuaKirim = AppServices.PengirimanRepo
+                .AmbilByStatus(StatusPengiriman.Menunggu)
+                .Concat(AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Dikemas))
+                .Concat(AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Dikirim))
+                .Concat(AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Diterima));
+
+            int totalKirim = semuaKirim.Count(p =>
+            {
+                var trx = AppServices.TransaksiRepo.AmbilById(p.IdTransaksi);
+                return trx != null && trx.StatusPembayaran == StatusPembayaran.Lunas;
+            });
 
             int totalTrx = AppServices.AkunRepo
                 .AmbilByRole(Role.Customer)

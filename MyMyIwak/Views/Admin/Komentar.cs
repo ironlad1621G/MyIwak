@@ -10,31 +10,24 @@ namespace MyMyIwak.Views.Admin
         public Komentar()
         {
             InitializeComponent();
+            Text = "MyIwak - Kelola Komentar";
+            StartPosition = FormStartPosition.CenterScreen;
+
             AturTabel();
+            Activated += (s, e) => IsiData();
             IsiData();
         }
-        private void pnlHeader_Paint(object? sender, PaintEventArgs e)
-        {
-        }
+
+        private void pnlHeader_Paint(object? sender, PaintEventArgs e) { }
+
         private void AturTabel()
         {
-            // Komentar panjang otomatis turun ke baris berikutnya.
-            dgvKomentar.DefaultCellStyle.WrapMode =
-                DataGridViewTriState.True;
-
-            dgvKomentar.AutoSizeRowsMode =
-                DataGridViewAutoSizeRowsMode.AllCells;
-
+            dgvKomentar.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvKomentar.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             dgvKomentar.RowTemplate.MinimumHeight = 48;
+            dgvKomentar.DefaultCellStyle.Padding = new Padding(8);
 
-            dgvKomentar.DefaultCellStyle.Padding =
-                new Padding(8);
-
-            // Setiap baris dapat memiliki tulisan tombol sendiri.
-            dgvKomentar.Columns["colBalas"]
-                .DefaultCellStyle.ForeColor =
-                    Color.FromArgb(9, 85, 171);
-
+            colBalas.DefaultCellStyle.ForeColor = Color.White;
             colBalas.UseColumnTextForButtonValue = false;
         }
 
@@ -42,6 +35,11 @@ namespace MyMyIwak.Views.Admin
         {
             dgvKomentar.Rows.Clear();
             int no = 1;
+            int jmlCustomer = 0;
+
+            Color merah = Color.FromArgb(180, 35, 24);
+            Color hijau = Color.FromArgb(0, 112, 82);
+            Color abu = Color.FromArgb(220, 226, 232);
 
             foreach (var ikan in AppServices.Ikan.Katalog())
             {
@@ -49,41 +47,55 @@ namespace MyMyIwak.Views.Admin
                 foreach (var k in list)
                 {
                     var penulis = AppServices.AkunRepo.AmbilById(k.Id_akun);
-                    string nama = penulis?.Nama_lengkap ?? "-";
-                    string teks = "[" + ikan.Jenis + "] " + k.Isi;
+                    bool isAdmin = penulis != null && penulis.Role != Role.Customer;
 
-                    int idx = dgvKomentar.Rows.Add(no++, nama, teks, "Hapus", "Balas");
-                    dgvKomentar.Rows[idx].Tag = k;
+                    if (!isAdmin)
+                        jmlCustomer++;
+
+                    string nama = penulis?.Nama_lengkap ?? "-";
+                    if (isAdmin)
+                        nama += " [Balasan Admin]";
+
+                    string teks = "[" + ikan.Jenis + "] " + k.Isi;
+                    string aksiBalas = isAdmin ? "-" : "Balas";
+
+                    int idx = dgvKomentar.Rows.Add(
+                        no++,
+                        nama,
+                        teks,
+                        "Hapus",
+                        aksiBalas);
+
+                    var row = dgvKomentar.Rows[idx];
+                    row.Tag = k;
+
+                    var cHapus = row.Cells["colHapus"];
+                    cHapus.Style.BackColor = merah;
+                    cHapus.Style.ForeColor = Color.White;
+                    cHapus.Style.SelectionBackColor = merah;
+                    cHapus.Style.SelectionForeColor = Color.White;
+
+                    var cBalas = row.Cells["colBalas"];
+                    cBalas.Style.BackColor = isAdmin ? abu : hijau;
+                    cBalas.Style.ForeColor = isAdmin ? Color.DimGray : Color.White;
+                    cBalas.Style.SelectionBackColor = isAdmin ? abu : hijau;
+                    cBalas.Style.SelectionForeColor = isAdmin ? Color.DimGray : Color.White;
                 }
             }
 
-            UpdateTotal();
+            label2.Text = jmlCustomer.ToString();
             dgvKomentar.ClearSelection();
         }
 
-        private void UpdateTotal()
+        private void dgvKomentar_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
-            label2.Text = dgvKomentar.Rows.Count.ToString();
-        }
-
-        private void dgvKomentar_CellContentClick(
-            object? sender,
-            DataGridViewCellEventArgs e)
-        {
-            // Abaikan klik pada header tabel.
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
             DataGridViewRow baris = dgvKomentar.Rows[e.RowIndex];
-
-            string nama =
-                Convert.ToString(baris.Cells["colNama"].Value) ?? "";
-
-            string isiKomentar =
-                Convert.ToString(baris.Cells["colKomentar"].Value) ?? "";
-
-            string namaKolom =
-                dgvKomentar.Columns[e.ColumnIndex].Name;
+            string nama = Convert.ToString(baris.Cells["colNama"].Value) ?? "";
+            string isiKomentar = Convert.ToString(baris.Cells["colKomentar"].Value) ?? "";
+            string namaKolom = dgvKomentar.Columns[e.ColumnIndex].Name;
 
             if (namaKolom == "colHapus")
             {
@@ -91,13 +103,20 @@ namespace MyMyIwak.Views.Admin
             }
             else if (namaKolom == "colBalas")
             {
+                string lblBtn = Convert.ToString(baris.Cells["colBalas"].Value) ?? "";
+                if (lblBtn == "-")
+                {
+                    MessageBox.Show("Ini adalah balasan Admin.");
+                    return;
+                }
                 BukaPopupBalasan(baris, nama, isiKomentar);
             }
         }
 
         private void HapusKomentar(DataGridViewRow baris, string nama)
         {
-            if (AppServices.Auth.AkunLogin is not Models.Admin admin) return;
+            if (AppServices.Auth.AkunLogin is not Models.Admin admin)
+                return;
             if (baris.Tag is not Models.Komentar km)
                 return;
 
@@ -108,7 +127,8 @@ namespace MyMyIwak.Views.Admin
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
-            if (hasil != DialogResult.Yes) return;
+            if (hasil != DialogResult.Yes)
+                return;
 
             try
             {
@@ -128,10 +148,7 @@ namespace MyMyIwak.Views.Admin
         {
             Color biru = Color.FromArgb(9, 85, 171);
             Color warnaTeks = Color.FromArgb(40, 50, 65);
-
-            // Balasan sementara disimpan pada Tag milik baris.
             var km = baris.Tag as Models.Komentar;
-            string balasanSebelumnya = "";
 
             using Form popup = new Form
             {
@@ -162,7 +179,6 @@ namespace MyMyIwak.Views.Admin
                 Font = new Font("Segoe UI", 16F, FontStyle.Bold),
                 ForeColor = Color.White
             };
-
             header.Controls.Add(lblJudulPopup);
 
             Label lblNamaCustomer = new Label
@@ -207,7 +223,6 @@ namespace MyMyIwak.Views.Admin
 
             TextBox tbBalasan = new TextBox
             {
-                Text = balasanSebelumnya,
                 PlaceholderText = "Tulis balasan untuk customer...",
                 Location = new Point(24, 286),
                 Size = new Size(512, 112),
@@ -232,16 +247,11 @@ namespace MyMyIwak.Views.Admin
                 Cursor = Cursors.Hand,
                 TabIndex = 1
             };
+            btnBatal.FlatAppearance.BorderColor = Color.FromArgb(205, 213, 223);
 
-            btnBatal.FlatAppearance.BorderColor =
-                Color.FromArgb(205, 213, 223);
-
-            Button btnKirimBalasan = new Button
+            Button btnKirim = new Button
             {
-                Text = string.IsNullOrEmpty(balasanSebelumnya)
-                    ? "Kirim Balasan"
-                    : "Simpan Balasan",
-
+                Text = "Kirim Balasan",
                 Location = new Point(386, 426),
                 Size = new Size(150, 40),
                 BackColor = biru,
@@ -250,16 +260,11 @@ namespace MyMyIwak.Views.Admin
                 Cursor = Cursors.Hand,
                 TabIndex = 2
             };
+            btnKirim.FlatAppearance.BorderSize = 0;
 
-            btnKirimBalasan.FlatAppearance.BorderSize = 0;
-
-            btnKirimBalasan.FlatAppearance.MouseOverBackColor =
-                Color.FromArgb(7, 68, 137);
-
-            btnKirimBalasan.Click += (sender, e) =>
+            btnKirim.Click += (sender, e) =>
             {
                 string balasan = tbBalasan.Text.Trim();
-
                 if (string.IsNullOrWhiteSpace(balasan))
                 {
                     MessageBox.Show(
@@ -267,20 +272,22 @@ namespace MyMyIwak.Views.Admin
                         "Isi balasan terlebih dahulu.",
                         "Balasan Kosong",
                         MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
-
+                        MessageBoxIcon.Warning);
                     tbBalasan.Focus();
                     return;
                 }
 
-                if (AppServices.Auth.AkunLogin is not Models.Admin admin || km == null)
+                if (AppServices.Auth.AkunLogin is not Models.Admin admin
+                    || km == null)
                     return;
 
                 try
                 {
                     AppServices.Komentar.BalasKomentar(admin, km.Id_komentar, balasan);
-                    MessageBox.Show(popup, "Balasan berhasil dikirim.", "Berhasil");
+                    MessageBox.Show(
+                        popup,
+                        "Balasan berhasil dikirim.",
+                        "Berhasil");
                     popup.DialogResult = DialogResult.OK;
                     IsiData();
                 }
@@ -288,7 +295,6 @@ namespace MyMyIwak.Views.Admin
                 {
                     MessageBox.Show(ex.Message, "Gagal");
                 }
-
             };
 
             popup.Controls.AddRange(new Control[]
@@ -300,17 +306,11 @@ namespace MyMyIwak.Views.Admin
                 lblBalasan,
                 tbBalasan,
                 btnBatal,
-                btnKirimBalasan
+                btnKirim
             });
 
             popup.CancelButton = btnBatal;
-
-            popup.Shown += (sender, e) =>
-            {
-                tbBalasan.Focus();
-                tbBalasan.SelectionStart = tbBalasan.Text.Length;
-            };
-
+            popup.Shown += (s, e) => tbBalasan.Focus();
             popup.ShowDialog(this);
         }
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace MyMyIwak.Views.Customer
@@ -8,6 +9,14 @@ namespace MyMyIwak.Views.Customer
         public ProfilSaya()
         {
             InitializeComponent();
+            Text = "MyIwak - Profil Saya";
+            StartPosition = FormStartPosition.CenterScreen;
+
+            btnUbah.ForeColor = Color.White;
+            btnUbah.FlatStyle = FlatStyle.Flat;
+            btnUbah.FlatAppearance.BorderSize = 0;
+
+            Activated += (s, e) => MuatProfil();
             MuatProfil();
         }
 
@@ -42,7 +51,7 @@ namespace MyMyIwak.Views.Customer
 
             using var dlg = new ProfilCustomer(
                 akun.Nama_lengkap,
-                akun.Username + "@myiwak.id",
+                akun.Username,
                 akun.No_telepon,
                 akun.Alamat);
 

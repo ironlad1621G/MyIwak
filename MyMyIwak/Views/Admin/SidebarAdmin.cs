@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace MyMyIwak.Views.Admin
 {
     public partial class SidebarAdmin : UserControl
     {
+        private static Form? antreanHalaman;
+
         public SidebarAdmin()
         {
             InitializeComponent();
@@ -14,33 +17,84 @@ namespace MyMyIwak.Views.Admin
             btnKomentar.Click += (s, e) => PindahHalaman(new Komentar());
             btnPengiriman.Click += (s, e) => PindahHalaman(new Pengiriman());
             btnLogout.Click += btnLogout_Click;
+
+            Load += (s, e) => TandaiMenuAktif();
         }
 
-        private void PindahHalaman(Form formTujuan)
+        private void TandaiMenuAktif()
         {
-            Form? asal = this.FindForm();
-            if (asal == null) return;
-            if (asal.GetType() == formTujuan.GetType())
+            Form? f = FindForm();
+            if (f == null) return;
+
+            AturTombol(btnDashboard, f is DashboardAdmin);
+            AturTombol(btnKelolaInventarisIkan, f is KelolaInventarisIkan);
+            AturTombol(btnTransaksi, f is Transaksi);
+            AturTombol(btnKomentar, f is Komentar);
+            AturTombol(btnPengiriman, f is Pengiriman);
+        }
+
+        private static void AturTombol(Button btn, bool aktif)
+        {
+            btn.Cursor = Cursors.Hand;
+            btn.BackColor = aktif
+                ? Color.FromArgb(219, 238, 255)
+                : Color.White;
+            btn.Font = new Font(
+                "Segoe UI",
+                20.25F,
+                aktif ? FontStyle.Bold : FontStyle.Regular);
+        }
+
+        private void PindahHalaman(Form tujuan)
+        {
+            Form? asal = FindForm();
+            if (asal == null || asal.GetType() == tujuan.GetType())
             {
-                formTujuan.Dispose();
+                tujuan.Dispose();
                 return;
             }
 
-            using (formTujuan)
+            if (asal is not DashboardAdmin)
             {
-                formTujuan.ShowDialog(asal);
+                if (tujuan is DashboardAdmin)
+                {
+                    tujuan.Dispose();
+                    antreanHalaman = null;
+                }
+                else
+                {
+                    antreanHalaman = tujuan;
+                }
+                asal.Close();
+                return;
             }
 
-            if (!AppServices.Auth.SudahLogin)
-                asal.Close();
+            Form? buka = tujuan;
+            while (buka != null)
+            {
+                antreanHalaman = null;
+                using (buka)
+                {
+                    buka.ShowDialog(asal);
+                }
+                if (!AppServices.Auth.SudahLogin)
+                {
+                    antreanHalaman?.Dispose();
+                    antreanHalaman = null;
+                    asal.Close();
+                    return;
+                }
+                buka = antreanHalaman;
+            }
         }
 
         private void btnLogout_Click(object? sender, EventArgs e)
         {
+            antreanHalaman?.Dispose();
+            antreanHalaman = null;
             if (AppServices.Auth.SudahLogin)
                 AppServices.Auth.Logout();
-
-            this.FindForm()?.Close();
+            FindForm()?.Close();
         }
     }
 }

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using MyMyIwak.Models;
 
@@ -9,10 +11,20 @@ namespace MyMyIwak.Views.Admin
 {
     public partial class Transaksi : Form
     {
+        private readonly CultureInfo id = new CultureInfo("id-ID");
+
         public Transaksi()
         {
             InitializeComponent();
-            this.Activated += (s, e) => IsiData();
+            Text = "MyIwak - Validasi Transaksi";
+            StartPosition = FormStartPosition.CenterScreen;
+
+            lblJudul.Text = "Daftar Transaksi Pembeli";
+            btnTambah.Text = "Muat Ulang";
+            colCustomer.HeaderText = "Customer & Total";
+            colCustomer.FillWeight = 22F;
+
+            Activated += (s, e) => IsiData();
             IsiData();
         }
 
@@ -23,11 +35,15 @@ namespace MyMyIwak.Views.Admin
             dgvTransaksi.Rows.Clear();
             var daftar = new List<Models.Transaksi>();
 
-            var customers = AppServices.AkunRepo.AmbilByRole(Role.Customer);
-            foreach (var c in customers)
+            var custs = AppServices.AkunRepo.AmbilByRole(Role.Customer);
+            foreach (var c in custs)
             {
                 daftar.AddRange(AppServices.TransaksiRepo.AmbilByAkun(c.Id_akun));
             }
+
+            daftar = daftar
+                .OrderByDescending(t => t.IdTransaksi)
+                .ToList();
 
             int no = 1;
             foreach (var t in daftar)
@@ -36,8 +52,13 @@ namespace MyMyIwak.Views.Admin
                 var kirim = AppServices.PengirimanRepo.AmbilByTransaksi(t.IdTransaksi);
 
                 string nama = akun?.Nama_lengkap ?? "-";
+                string rp = "Rp " + t.TotalPembayaran.ToString("N0", id);
+                string custInfo = nama + " (" + rp + ")";
+
                 string stBayar = t.StatusPembayaran.ToString();
-                string stKirim = kirim != null ? kirim.Status.ToString() : "-";
+                string stKirim = kirim != null
+                    ? kirim.Status.ToString()
+                    : "-";
                 string aksi = t.StatusPembayaran == StatusPembayaran.Menunggu
                     ? "Validasi"
                     : "Selesai";
@@ -45,7 +66,7 @@ namespace MyMyIwak.Views.Admin
                 int idx = dgvTransaksi.Rows.Add(
                     no++,
                     "TR" + t.IdTransaksi.ToString("D5"),
-                    nama,
+                    custInfo,
                     t.Tanggal.ToString("dd/MM/yyyy"),
                     stBayar,
                     stKirim,
@@ -71,14 +92,12 @@ namespace MyMyIwak.Views.Admin
             label6.Text = dikirim.ToString();
         }
 
-        private void btnTambah_Click(object sender, EventArgs e)
-        {
-            IsiData();
-        }
+        private void btnTambah_Click(object sender, EventArgs e) => IsiData();
 
         private void dgvTransaksi_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
             if (dgvTransaksi.Columns[e.ColumnIndex].Name != "colAksi")
                 return;
 
@@ -91,22 +110,55 @@ namespace MyMyIwak.Views.Admin
                 return;
             }
 
+            var rincian = t.Detail.Select(d =>
+            {
+                var ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
+                return (ik?.Jenis ?? "Ikan") + " x" + d.Jumlah;
+            });
+
+            string pesan = "ID: TR" + t.IdTransaksi.ToString("D5")
+                + "\nMetode: " + t.MetodePembayaran
+                + "\nBarang: " + string.Join(", ", rincian)
+                + "\nTotal Tagihan: Rp " + t.TotalPembayaran.ToString("N0", id)
+                + "\n\nYes = Validasi (Lunas)"
+                + "\nNo = Tolak & Kembalikan Stok";
+
             var hasil = MessageBox.Show(
-                "Validasi transaksi TR" + t.IdTransaksi.ToString("D5")
-                + "?\nYes = Validasi (Lunas)"
-                + "\nNo = Tolak Pembayaran",
-                "Konfirmasi",
+                pesan,
+                "Validasi Pembayaran",
                 MessageBoxButtons.YesNoCancel,
                 MessageBoxIcon.Question);
 
             try
             {
                 if (hasil == DialogResult.Yes)
-                    AppServices.Transaksi.ValidasiPembayaran(Role.Admin, t.IdTransaksi);
+                {
+                    AppServices.Transaksi.ValidasiPembayaran(
+                        Role.Admin,
+                        t.IdTransaksi);
+                }
                 else if (hasil == DialogResult.No)
-                    AppServices.Transaksi.TolakPembayaran(Role.Admin, t.IdTransaksi);
+                {
+                    AppServices.Transaksi.TolakPembayaran(
+                        Role.Admin,
+                        t.IdTransaksi);
+
+                    foreach (var d in t.Detail)
+                    {
+                        var ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
+                        ik?.TambahStok(d.Jumlah);
+                    }
+
+                    var kr = AppServices.PengirimanRepo.AmbilByTransaksi(t.IdTransaksi);
+                    if (kr != null && kr.Status == StatusPengiriman.Menunggu)
+                    {
+                        kr.Batalkan();
+                    }
+                }
                 else
+                {
                     return;
+                }
 
                 IsiData();
             }
@@ -126,34 +178,54 @@ namespace MyMyIwak.Views.Admin
             Color warna;
 
             if (kolom == "colPembayaran")
+            {
                 warna = teks == "Lunas"
-                    ? Color.FromArgb(0, 180, 0)
-                    : Color.FromArgb(220, 120, 0);
+                    ? Color.FromArgb(0, 165, 0)
+                    : teks == "Ditolak"
+                        ? Color.FromArgb(210, 40, 40)
+                        : Color.FromArgb(220, 120, 0);
+            }
             else if (kolom == "colPengiriman")
-                warna = Color.FromArgb(30, 30, 255);
+            {
+                warna = teks == "Dibatalkan"
+                    ? Color.FromArgb(210, 40, 40)
+                    : teks == "Diterima"
+                        ? Color.FromArgb(0, 165, 0)
+                        : Color.FromArgb(21, 90, 158);
+            }
             else if (kolom == "colAksi")
-                warna = teks == "Validasi" ? Color.Red : Color.Gray;
+            {
+                warna = teks == "Validasi"
+                    ? Color.FromArgb(210, 40, 40)
+                    : Color.Gray;
+            }
             else return;
 
-            e.Paint(e.CellBounds,
+            e.Paint(
+                e.CellBounds,
                 DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
 
-            int w = 74, h = 22;
+            int w = 88, h = 24;
             var rect = new Rectangle(
                 e.CellBounds.X + (e.CellBounds.Width - w) / 2,
                 e.CellBounds.Y + (e.CellBounds.Height - h) / 2,
-                w, h);
+                w,
+                h);
 
             if (e.Graphics != null)
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 using var path = BuatPill(rect);
-                using var pen = new Pen(warna, 1.2F);
+                using var pen = new Pen(warna, 1.3F);
                 e.Graphics.DrawPath(pen, path);
 
-                using var font = new Font("Segoe UI", 8F);
+                using var font = new Font("Segoe UI", 8.5F);
                 TextRenderer.DrawText(
-                    e.Graphics, teks, font, rect, warna,
+                    e.Graphics,
+                    teks,
+                    font,
+                    rect,
+                    warna,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }
             e.Handled = true;

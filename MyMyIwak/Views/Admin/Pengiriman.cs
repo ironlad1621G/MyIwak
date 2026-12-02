@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 using MyMyIwak.Models;
 
@@ -12,10 +13,17 @@ namespace MyMyIwak.Views.Admin
         public Pengiriman()
         {
             InitializeComponent();
-            VisibleChanged += (s, e) =>
-            {
-                if (Visible) IsiData();
-            };
+            Text = "MyIwak - Kelola Pengiriman";
+            StartPosition = FormStartPosition.CenterScreen;
+
+            colCustomer.HeaderText = "Penerima, Kurir & Alamat";
+            colCustomer.FillWeight = 32F;
+            dgvPengiriman.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvPengiriman.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dgvPengiriman.RowTemplate.MinimumHeight = 52;
+            dgvPengiriman.DefaultCellStyle.Padding = new Padding(6);
+
+            Activated += (s, e) => IsiData();
             IsiData();
         }
 
@@ -28,6 +36,12 @@ namespace MyMyIwak.Views.Admin
             semua.AddRange(AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Dikirim));
             semua.AddRange(AppServices.PengirimanRepo.AmbilByStatus(StatusPengiriman.Diterima));
 
+            semua = semua
+                .OrderByDescending(p => p.IdTransaksi)
+                .ToList();
+
+            var daftarLay = AppServices.Keranjang.DaftarLayananKirim();
+
             int no = 1;
             foreach (var p in semua)
             {
@@ -35,13 +49,18 @@ namespace MyMyIwak.Views.Admin
                 if (t == null || t.StatusPembayaran != StatusPembayaran.Lunas)
                     continue;
 
-                var akun = AppServices.AkunRepo.AmbilById(t.IdAkun);
-                string nama = akun?.Nama_lengkap ?? p.NamaPenerima;
+                var lay = daftarLay.FirstOrDefault(l => l.IdLayanan == p.IdLayanan);
+                string kurir = lay?.NamaLayanan ?? "Kurir";
+
+                string detailTujuan = p.NamaPenerima
+                    + " (" + p.NoTelepon + ") - ["
+                    + kurir + "]\n"
+                    + p.AlamatTujuan;
 
                 int i = dgvPengiriman.Rows.Add(
                     no++,
                     "TR" + p.IdTransaksi.ToString("D5"),
-                    nama,
+                    detailTujuan,
                     t.Tanggal.ToString("dd/MM/yyyy"),
                     p.Status.ToString(),
                     "");
@@ -71,15 +90,25 @@ namespace MyMyIwak.Views.Admin
             var p = dgvPengiriman.Rows[e.RowIndex].Tag as Models.Pengiriman;
             if (p == null) return;
 
-            var cell = dgvPengiriman.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
+            var cell = dgvPengiriman.GetCellDisplayRectangle(
+                e.ColumnIndex,
+                e.RowIndex,
+                false);
             var pos = dgvPengiriman.PointToClient(Cursor.Position);
             var pills = PillAksi(cell);
+
+            string info = "Penerima: " + p.NamaPenerima
+                + "\nTujuan: " + p.AlamatTujuan;
 
             try
             {
                 if (pills[0].Contains(pos) && p.Status == StatusPengiriman.Menunggu)
                 {
-                    if (MessageBox.Show("Kemas pesanan ini?", "Konfirmasi", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    var jb = MessageBox.Show(
+                        "Kemas pesanan ini?\n\n" + info,
+                        "Konfirmasi Kemas",
+                        MessageBoxButtons.YesNo);
+                    if (jb == DialogResult.Yes)
                     {
                         AppServices.Pengiriman.KemasPesanan(Role.Admin, p.IdTransaksi);
                         IsiData();
@@ -87,7 +116,11 @@ namespace MyMyIwak.Views.Admin
                 }
                 else if (pills[1].Contains(pos) && p.Status == StatusPengiriman.Dikemas)
                 {
-                    if (MessageBox.Show("Kirim pesanan ini?", "Konfirmasi", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    var jb = MessageBox.Show(
+                        "Kirim pesanan ini?\n\n" + info,
+                        "Konfirmasi Kirim",
+                        MessageBoxButtons.YesNo);
+                    if (jb == DialogResult.Yes)
                     {
                         AppServices.Pengiriman.KirimPesanan(Role.Admin, p.IdTransaksi);
                         IsiData();
@@ -108,7 +141,8 @@ namespace MyMyIwak.Views.Admin
             if (kolom != "colStatus" && kolom != "colAksi")
                 return;
 
-            e.Paint(e.CellBounds,
+            e.Paint(
+                e.CellBounds,
                 DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
             if (e.Graphics == null) return;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -118,39 +152,60 @@ namespace MyMyIwak.Views.Admin
             if (kolom == "colStatus")
             {
                 string teks = Convert.ToString(e.Value) ?? "";
-                Color warna = (teks == "Dikirim" || teks == "Diterima")
-                    ? Color.FromArgb(0, 170, 0)
-                    : Color.FromArgb(30, 30, 255);
+                Color warna = teks == "Diterima"
+                    ? Color.FromArgb(0, 165, 0)
+                    : teks == "Dikirim"
+                        ? Color.DarkOrange
+                        : Color.FromArgb(21, 90, 158);
                 var rect = new Rectangle(
                     e.CellBounds.X + (e.CellBounds.Width - 90) / 2,
                     e.CellBounds.Y + (e.CellBounds.Height - 24) / 2,
-                    90, 24);
+                    90,
+                    24);
                 GambarPill(e.Graphics, rect, teks, warna);
             }
             else if (p != null)
             {
                 var pills = PillAksi(e.CellBounds);
                 Color abu = Color.FromArgb(180, 180, 180);
-                GambarPill(e.Graphics, pills[0], "Kemas",
-                    p.Status == StatusPengiriman.Menunggu ? Color.FromArgb(255, 140, 0) : abu);
-                GambarPill(e.Graphics, pills[1], "Kirim",
-                    p.Status == StatusPengiriman.Dikemas ? Color.FromArgb(0, 170, 0) : abu);
+                GambarPill(
+                    e.Graphics,
+                    pills[0],
+                    "Kemas",
+                    p.Status == StatusPengiriman.Menunggu
+                        ? Color.FromArgb(255, 140, 0)
+                        : abu);
+                GambarPill(
+                    e.Graphics,
+                    pills[1],
+                    "Kirim",
+                    p.Status == StatusPengiriman.Dikemas
+                        ? Color.FromArgb(0, 165, 0)
+                        : abu);
             }
             e.Handled = true;
         }
 
-        private void GambarPill(Graphics g, Rectangle r, string teks, Color warna)
+        private void GambarPill(
+            Graphics g,
+            Rectangle r,
+            string teks,
+            Color warna)
         {
             int d = r.Height;
             using var path = new GraphicsPath();
-            using var pen = new Pen(warna, 1.2F);
-            using var font = new Font("Segoe UI", 8F);
+            using var pen = new Pen(warna, 1.3F);
+            using var font = new Font("Segoe UI", 8.5F);
             path.AddArc(r.X, r.Y, d, d, 90, 180);
             path.AddArc(r.Right - d, r.Y, d, d, 270, 180);
             path.CloseFigure();
             g.DrawPath(pen, path);
             TextRenderer.DrawText(
-                g, teks, font, r, warna,
+                g,
+                teks,
+                font,
+                r,
+                warna,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
     }

@@ -1,50 +1,42 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 
 namespace MyMyIwak.Views.Customer
 {
     public partial class ProfilCustomer : Form
     {
-        // Hasil setelah profil disimpan (bisa dibaca form pemanggil)
         public string NamaBaru { get; private set; } = "";
         public string EmailBaru { get; private set; } = "";
         public string HpBaru { get; private set; } = "";
         public string AlamatBaru { get; private set; } = "";
 
-        // Dibutuhkan agar Designer bisa membuka form ini
         public ProfilCustomer()
         {
             InitializeComponent();
+            lblPEmail.Text = "Username (Tidak dapat diubah)";
+            txtPEmail.ReadOnly = true;
+            txtPEmail.BackColor = Color.FromArgb(242, 244, 247);
         }
 
-        public ProfilCustomer(string nama, string email, string hp, string alamat) : this()
+        public ProfilCustomer(
+            string nama,
+            string username,
+            string hp,
+            string alamat) : this()
         {
             txtPNama.Text = nama;
-            txtPEmail.Text = email;
+            txtPEmail.Text = username;
             txtPHp.Text = hp;
             txtPAlamat.Text = alamat;
         }
 
-        // ===== TAB UBAH PROFIL =====
         private void btnSimpanProfil_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtPNama.Text))
             {
                 MessageBox.Show("Nama tidak boleh kosong.");
                 txtPNama.Focus();
-                return;
-            }
-
-            string email = txtPEmail.Text.Trim();
-            if (email.Length == 0 || !email.Contains("@") || !email.Contains("."))
-            {
-                MessageBox.Show("Format email tidak valid.");
-                txtPEmail.Focus();
                 return;
             }
 
@@ -55,11 +47,12 @@ namespace MyMyIwak.Views.Customer
                 txtPHp.Focus();
                 return;
             }
-            foreach (char c in hp)
+            for (int i = 0; i < hp.Length; i++)
             {
-                if (!char.IsDigit(c) && c != '+')
+                char c = hp[i];
+                if (!char.IsDigit(c) && !(i == 0 && c == '+'))
                 {
-                    MessageBox.Show("No. HP hanya boleh berisi angka.");
+                    MessageBox.Show("No. HP hanya boleh angka.");
                     txtPHp.Focus();
                     return;
                 }
@@ -72,31 +65,37 @@ namespace MyMyIwak.Views.Customer
                 return;
             }
 
-            // TODO: UPDATE data customer di database
             var akun = AppServices.Auth.AkunLogin;
-            if (akun != null)
+            if (akun == null) return;
+
+            try
             {
                 AppServices.Akun.UbahProfil(
-                    akun, 
+                    akun,
                     txtPNama.Text.Trim(),
                     hp,
                     txtPAlamat.Text.Trim());
 
+                NamaBaru = txtPNama.Text.Trim();
+                EmailBaru = txtPEmail.Text.Trim();
+                HpBaru = hp;
+                AlamatBaru = txtPAlamat.Text.Trim();
+
+                MessageBox.Show(
+                    "Profil berhasil diperbarui.",
+                    "Berhasil",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                DialogResult = DialogResult.OK;
+                Close();
             }
-
-            NamaBaru = txtPNama.Text.Trim();
-            EmailBaru = email;
-            HpBaru = hp;
-            AlamatBaru = txtPAlamat.Text.Trim();
-
-            MessageBox.Show("Profil berhasil diperbarui.", "Berhasil",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            DialogResult = DialogResult.OK;
-            Close();
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Gagal");
+            }
         }
 
-        // ===== TAB GANTI PASSWORD =====
         private void chkLihat_CheckedChanged(object sender, EventArgs e)
         {
             bool tampil = chkLihat.Checked;
@@ -107,9 +106,8 @@ namespace MyMyIwak.Views.Customer
 
         private bool PasswordLamaBenar(string passwordLama)
         {
-            // TODO: bandingkan dengan password di database (sebaiknya hash).
-            // Sementara selalu true supaya bisa dicoba.
-            return true;
+            var akun = AppServices.Auth.AkunLogin;
+            return akun != null && akun.CekPassword(passwordLama);
         }
 
         private void btnGanti_Click(object sender, EventArgs e)
@@ -134,7 +132,7 @@ namespace MyMyIwak.Views.Customer
             }
             if (txtBaru.Text == txtLama.Text)
             {
-                MessageBox.Show("Password baru harus berbeda dari password lama.");
+                MessageBox.Show("Password baru harus berbeda.");
                 txtBaru.Focus();
                 return;
             }
@@ -144,8 +142,6 @@ namespace MyMyIwak.Views.Customer
                 txtKonf.Focus();
                 return;
             }
-
-            // TODO: UPDATE password di database (simpan dalam bentuk hash)
 
             var akun = AppServices.Auth.AkunLogin;
             if (akun == null) return;

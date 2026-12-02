@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 using MyMyIwak.Models;
 using MyMyIwak.Views.Admin;
@@ -17,36 +12,22 @@ namespace MyMyIwak.Views
         public FormLogin()
         {
             InitializeComponent();
+            Text = "MyIwak - Login";
+            StartPosition = FormStartPosition.CenterScreen;
+            AcceptButton = btnLogin;
         }
 
-        private void PindahHalaman(Form formTujuan)
+        private void btnKeluar_Click(object sender, EventArgs e) => Close();
+
+        private void tbUsername_TextChanged(object sender, EventArgs e) { }
+
+        private void tbPassword_TextChanged(object sender, EventArgs e) { }
+
+        private void FormLogin_Load(object sender, EventArgs e)
         {
-            using (formTujuan)
-            {
-                formTujuan.ShowDialog(this);
-            }
-        }
-        private void btnKeluar_Click(object sender, EventArgs e)
-        {
-            Close();
+            tbPassword.UseSystemPasswordChar = true;
         }
 
-        private void tbUsername_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void tbPassword_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void FormLogin_Load(
-            object sender, EventArgs e)
-        {
-            tbPassword.UseSystemPasswordChar =
-            true;
-        }
         private void btnLogin_Click(object sender, EventArgs e)
         {
             string user = tbUsername.Text.Trim();
@@ -54,7 +35,9 @@ namespace MyMyIwak.Views
 
             if (user == "" || pass == "")
             {
-                MessageBox.Show("Username dan password wajib diisi.", "Peringatan");
+                MessageBox.Show(
+                    "Username dan password wajib diisi.",
+                    "Peringatan");
                 return;
             }
 
@@ -78,7 +61,7 @@ namespace MyMyIwak.Views
                 if (AppServices.Auth.SudahLogin)
                     AppServices.Auth.Logout();
 
-                this.Close();
+                Close();
             }
             catch (Exception ex)
             {

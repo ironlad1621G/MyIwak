@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 using MyMyIwak.Models;
 
@@ -9,8 +10,19 @@ namespace MyMyIwak.Views.Owner
         public FormKelolaAkunAdmin()
         {
             InitializeComponent();
+            Text = "MyIwak - Kelola Akun Admin";
+            StartPosition = FormStartPosition.CenterScreen;
+            BackgroundImage = Properties.Resources.AkunAdmin;
+
+            dgvAkun.AllowUserToAddRows = false;
+            dgvAkun.AllowUserToDeleteRows = false;
+            dgvAkun.ReadOnly = true;
+            kolomStatusAksi.UseColumnTextForButtonValue = false;
+
             btnTambahData.Click += btnTambahData_Click;
             dgvAkun.CellContentClick += dgvAkun_CellContentClick;
+            dgvAkun.CellFormatting += dgvAkun_CellFormatting;
+            Activated += (s, e) => MuatData();
             MuatData();
         }
 
@@ -36,11 +48,30 @@ namespace MyMyIwak.Views.Owner
                     a.No_telepon,
                     a.Is_active ? "Aktif" : "Nonaktif",
                     "Edit",
-                    a.Is_active ? "Nonaktifkan" : "Aktifkan"
-                );
+                    a.Is_active ? "Nonaktifkan" : "Aktifkan");
                 dgvAkun.Rows[idx].Tag = a;
             }
-            lblTotalAdmin.Text = dgvAkun.Rows.Count.ToString();
+            lblTotalAdmin.Text = daftar.Count.ToString();
+        }
+
+        private void dgvAkun_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            string kol = dgvAkun.Columns[e.ColumnIndex].Name;
+            string val = e.Value?.ToString() ?? "";
+
+            if (kol == "Status")
+            {
+                e.CellStyle.ForeColor = val == "Aktif"
+                    ? Color.SeaGreen
+                    : Color.Crimson;
+            }
+            else if (kol == "StatusAksi")
+            {
+                e.CellStyle.ForeColor = val == "Aktifkan"
+                    ? Color.SeaGreen
+                    : Color.Crimson;
+            }
         }
 
         private void btnTambahData_Click(object? sender, EventArgs e)
@@ -55,9 +86,7 @@ namespace MyMyIwak.Views.Owner
             {
                 AppServices.Akun.TambahAdmin(
                     owner,
-                    data[1], data[0],
-                    data[3], data[2],
-                    data[4]);
+                    data[1], data[0], data[3], data[2], data[4]);
                 MuatData();
             }
             catch (Exception ex)
@@ -104,8 +133,8 @@ namespace MyMyIwak.Views.Owner
             else if (kolom == "StatusAksi")
             {
                 string tanya = akun.Is_active
-                    ? "Nonaktifkan akun ini?"
-                    : "Aktifkan akun ini?";
+                    ? "Nonaktifkan akun admin ini?"
+                    : "Aktifkan kembali akun admin ini?";
 
                 var hasil = MessageBox.Show(
                     tanya,
@@ -113,15 +142,18 @@ namespace MyMyIwak.Views.Owner
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
-                if (hasil != DialogResult.Yes)
-                    return;
+                if (hasil != DialogResult.Yes) return;
 
                 try
                 {
                     if (akun.Is_active)
+                    {
                         AppServices.Akun.NonaktifkanAkun(owner, akun.Id_akun);
+                    }
                     else
+                    {
                         AppServices.Akun.AktifkanAkun(owner, akun.Id_akun);
+                    }
                     MuatData();
                 }
                 catch (Exception ex)
@@ -135,7 +167,9 @@ namespace MyMyIwak.Views.Owner
         {
             using var form = new FormTambahAkunAdmin();
             bool modeEdit = data != null;
-            form.Text = modeEdit ? "Edit Akun Admin" : "Tambah Akun Admin";
+            form.Text = modeEdit
+                ? "Edit Akun Admin"
+                : "Tambah Akun Admin";
 
             if (modeEdit && data != null)
             {
@@ -144,10 +178,12 @@ namespace MyMyIwak.Views.Owner
                 form.txtUsername.ReadOnly = true;
                 form.txtTelepon.Text = data[2];
                 form.txtPassword.Enabled = false;
+                form.txtPassword.PlaceholderText = "(Password tidak diubah)";
                 form.txtAlamat.Text = data[4];
             }
 
             form.btnSimpan.Enabled = true;
+            form.btnSimpan.ForeColor = Color.White;
             form.btnSimpan.Click += (s, e) =>
             {
                 if (string.IsNullOrWhiteSpace(form.txtNamaLengkap.Text) ||
@@ -156,7 +192,9 @@ namespace MyMyIwak.Views.Owner
                     string.IsNullOrWhiteSpace(form.txtAlamat.Text) ||
                     (!modeEdit && string.IsNullOrWhiteSpace(form.txtPassword.Text)))
                 {
-                    MessageBox.Show("Isi semua data dengan benar.", "Peringatan");
+                    MessageBox.Show(
+                        "Isi semua data dengan benar.",
+                        "Peringatan");
                     return;
                 }
                 form.DialogResult = DialogResult.OK;
