@@ -11,8 +11,7 @@ namespace MyMyIwak.Views.Customer
     public partial class Keranjang : Form
     {
         private readonly CultureInfo id = new CultureInfo("id-ID");
-        private readonly ComponentResourceManager resDash =
-            new ComponentResourceManager(typeof(dashboardcustomer));
+        private readonly ComponentResourceManager resDash = new ComponentResourceManager(typeof(dashboardcustomer));
         private readonly HashSet<int> tidakDipilih = new();
         private List<Models.Keranjang> daftar = new();
         private List<Layananpengiriman> layanan = new();
@@ -69,7 +68,8 @@ namespace MyMyIwak.Views.Customer
             foreach (var l in layanan)
             {
                 string teks = l.NamaLayanan
-                    + " - Rp " + l.Ongkir.ToString("N0", id)
+                    + " - Rp "
+                    + l.Ongkir.ToString("N0", id)
                     + " (" + l.Estimasi + ")";
                 cmbLayananPengiriman.Items.Add(teks);
             }
@@ -91,7 +91,8 @@ namespace MyMyIwak.Views.Customer
             {
                 pnlDinamis.Controls.Add(new Label
                 {
-                    Text = "Keranjang masih kosong. Yuk pilih ikan di Dashboard!",
+                    Text = "Keranjang masih kosong. "
+                        + "Yuk pilih ikan di Dashboard!",
                     Font = new Font("Segoe UI", 14F, FontStyle.Italic),
                     ForeColor = Color.DimGray,
                     AutoSize = true,
@@ -179,7 +180,8 @@ namespace MyMyIwak.Views.Customer
 
             var lblHrg = new Label
             {
-                Text = "Rp " + ikan.Harga.ToString("N0", id)
+                Text = "Rp "
+                    + ikan.Harga.ToString("N0", id)
                     + "   (Stok: " + ikan.Stok + ")",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.DarkOrange,
@@ -247,8 +249,7 @@ namespace MyMyIwak.Views.Customer
 
             kartu.Controls.AddRange(new Control[]
             {
-                chk, pic, lblNama, lblHrg,
-                pnlQty, btnHapus
+                chk, pic, lblNama, lblHrg, pnlQty, btnHapus
             });
             return kartu;
         }
@@ -296,7 +297,8 @@ namespace MyMyIwak.Views.Customer
             if (sub > 0 && sel >= 0 && sel < layanan.Count)
                 ongkir = layanan[sel].Ongkir;
 
-            lblNilaiTotal.Text = "Rp " + (sub + ongkir).ToString("N0", id);
+            lblNilaiTotal.Text = "Rp "
+                + (sub + ongkir).ToString("N0", id);
         }
 
         private void btnCheckout_Click(object? sender, EventArgs e)
@@ -342,7 +344,7 @@ namespace MyMyIwak.Views.Customer
             int idLay = valid ? layanan[sel].IdLayanan : 1;
 
             using var co = new Checkout(items, ongkirPilih, idLay);
-            if (co.ShowDialog(this) == DialogResult.OK)
+            if (AppServices.BukaDialogPenuh(this, co) == DialogResult.OK)
             {
                 foreach (var k in terbeli)
                 {

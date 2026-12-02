@@ -14,6 +14,7 @@ namespace MyMyIwak.Views.Customer
         public ProfilCustomer()
         {
             InitializeComponent();
+            ShowInTaskbar = false;
             lblPEmail.Text = "Username (Tidak dapat diubah)";
             txtPEmail.ReadOnly = true;
             txtPEmail.BackColor = Color.FromArgb(242, 244, 247);

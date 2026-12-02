@@ -105,6 +105,7 @@ namespace MyMyIwak.Views.Customer
             var lblJudul = new Label
             {
                 Text = "Ulasan Pembeli & Balasan Admin",
+                UseMnemonic = false,
                 Font = new Font("Segoe UI", 15F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(25, 55, 90),
                 Location = new Point(100, 625),
@@ -193,7 +194,10 @@ namespace MyMyIwak.Views.Customer
             }
         }
 
-        private void lblKembali_Click(object sender, EventArgs e) => Close();
+        private void lblKembali_Click(object sender, EventArgs e)
+        {
+            AppServices.GantiHalaman(new dashboardcustomer());
+        }
 
         private void btnMin_Click(object sender, EventArgs e)
         {
@@ -250,7 +254,7 @@ namespace MyMyIwak.Views.Customer
             };
 
             using var co = new Checkout(items);
-            if (co.ShowDialog(this) == DialogResult.OK)
+            if (AppServices.BukaDialogPenuh(this, co) == DialogResult.OK)
             {
                 var baru = AppServices.IkanRepo.AmbilById(idIkan);
                 SegarkanStok(baru?.Stok ?? 0);

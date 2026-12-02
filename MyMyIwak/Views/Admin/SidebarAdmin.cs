@@ -6,8 +6,6 @@ namespace MyMyIwak.Views.Admin
 {
     public partial class SidebarAdmin : UserControl
     {
-        private static Form? antreanHalaman;
-
         public SidebarAdmin()
         {
             InitializeComponent();
@@ -48,53 +46,19 @@ namespace MyMyIwak.Views.Admin
         private void PindahHalaman(Form tujuan)
         {
             Form? asal = FindForm();
-            if (asal == null || asal.GetType() == tujuan.GetType())
+            if (asal != null && asal.GetType() == tujuan.GetType())
             {
                 tujuan.Dispose();
                 return;
             }
-
-            if (asal is not DashboardAdmin)
-            {
-                if (tujuan is DashboardAdmin)
-                {
-                    tujuan.Dispose();
-                    antreanHalaman = null;
-                }
-                else
-                {
-                    antreanHalaman = tujuan;
-                }
-                asal.Close();
-                return;
-            }
-
-            Form? buka = tujuan;
-            while (buka != null)
-            {
-                antreanHalaman = null;
-                using (buka)
-                {
-                    buka.ShowDialog(asal);
-                }
-                if (!AppServices.Auth.SudahLogin)
-                {
-                    antreanHalaman?.Dispose();
-                    antreanHalaman = null;
-                    asal.Close();
-                    return;
-                }
-                buka = antreanHalaman;
-            }
+            AppServices.GantiHalaman(tujuan);
         }
 
         private void btnLogout_Click(object? sender, EventArgs e)
         {
-            antreanHalaman?.Dispose();
-            antreanHalaman = null;
             if (AppServices.Auth.SudahLogin)
                 AppServices.Auth.Logout();
-            FindForm()?.Close();
+            AppServices.GantiHalaman(new FormTampilanAwal());
         }
     }
 }

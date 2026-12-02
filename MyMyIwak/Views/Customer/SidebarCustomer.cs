@@ -6,8 +6,6 @@ namespace MyMyIwak.Views.Customer
 {
     public partial class SidebarCustomer : UserControl
     {
-        private static Form? antreanHalaman;
-
         public SidebarCustomer()
         {
             InitializeComponent();
@@ -40,44 +38,12 @@ namespace MyMyIwak.Views.Customer
         private void PindahHalaman(Form tujuan)
         {
             Form? asal = FindForm();
-            if (asal == null || asal.GetType() == tujuan.GetType())
+            if (asal != null && asal.GetType() == tujuan.GetType())
             {
                 tujuan.Dispose();
                 return;
             }
-
-            if (asal is not dashboardcustomer)
-            {
-                if (tujuan is dashboardcustomer)
-                {
-                    tujuan.Dispose();
-                    antreanHalaman = null;
-                }
-                else
-                {
-                    antreanHalaman = tujuan;
-                }
-                asal.Close();
-                return;
-            }
-
-            Form? buka = tujuan;
-            while (buka != null)
-            {
-                antreanHalaman = null;
-                using (buka)
-                {
-                    buka.ShowDialog(asal);
-                }
-                if (!AppServices.Auth.SudahLogin)
-                {
-                    antreanHalaman?.Dispose();
-                    antreanHalaman = null;
-                    asal.Close();
-                    return;
-                }
-                buka = antreanHalaman;
-            }
+            AppServices.GantiHalaman(tujuan);
         }
 
         private void sidebar1_Load(object sender, EventArgs e) { }
@@ -96,11 +62,9 @@ namespace MyMyIwak.Views.Customer
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            antreanHalaman?.Dispose();
-            antreanHalaman = null;
             if (AppServices.Auth.SudahLogin)
                 AppServices.Auth.Logout();
-            FindForm()?.Close();
+            AppServices.GantiHalaman(new FormTampilanAwal());
         }
     }
 }

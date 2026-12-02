@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 
 namespace MyMyIwak.Views
@@ -13,29 +8,20 @@ namespace MyMyIwak.Views
         public FormTampilanAwal()
         {
             InitializeComponent();
-        }
-
-        private void PindahHalaman(Form formTujuan)
-        {
-            using (formTujuan)
-            {
-                formTujuan.ShowDialog(this);
-            }
+            Text = "MyIwak";
+            StartPosition = FormStartPosition.CenterScreen;
         }
 
         private void button1_Click(object? sender, EventArgs e)
         {
-            PindahHalaman(new FormLogin());
+            AppServices.GantiHalaman(new FormLogin());
         }
 
         private void button2_Click(object? sender, EventArgs e)
         {
-            PindahHalaman(new FormDaftar());
+            AppServices.GantiHalaman(new FormDaftar());
         }
 
-        private void FormTampilanAwal_Load(object sender, EventArgs e)
-        {
-
-        }
+        private void FormTampilanAwal_Load(object sender, EventArgs e) { }
     }
 }

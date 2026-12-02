@@ -25,7 +25,10 @@ namespace MyMyIwak.Views
             tbKonfirmasiPassword.UseSystemPasswordChar = true;
         }
 
-        private void btnKeluar_Click(object sender, EventArgs e) => Close();
+        private void btnKeluar_Click(object sender, EventArgs e)
+        {
+            AppServices.GantiHalaman(new FormTampilanAwal());
+        }
 
         private void tbNama_TextChanged(object sender, EventArgs e) { }
         private void tbUsername_TextChanged(object sender, EventArgs e) { }
@@ -97,7 +100,7 @@ namespace MyMyIwak.Views
                 MessageBox.Show(
                     "Pendaftaran berhasil! Silakan login.",
                     "Berhasil");
-                Close();
+                AppServices.GantiHalaman(new FormLogin());
             }
             catch (Exception ex)
             {

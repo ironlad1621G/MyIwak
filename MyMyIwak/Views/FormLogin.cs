@@ -3,7 +3,6 @@ using System.Windows.Forms;
 using MyMyIwak.Models;
 using MyMyIwak.Views.Admin;
 using MyMyIwak.Views.Customer;
-using MyMyIwak.Views.Owner;
 
 namespace MyMyIwak.Views
 {
@@ -17,7 +16,10 @@ namespace MyMyIwak.Views
             AcceptButton = btnLogin;
         }
 
-        private void btnKeluar_Click(object sender, EventArgs e) => Close();
+        private void btnKeluar_Click(object sender, EventArgs e)
+        {
+            AppServices.GantiHalaman(new FormTampilanAwal());
+        }
 
         private void tbUsername_TextChanged(object sender, EventArgs e) { }
 
@@ -53,15 +55,7 @@ namespace MyMyIwak.Views
                 else
                     tujuan = new dashboardcustomer();
 
-                using (tujuan)
-                {
-                    tujuan.ShowDialog(this);
-                }
-
-                if (AppServices.Auth.SudahLogin)
-                    AppServices.Auth.Logout();
-
-                Close();
+                AppServices.GantiHalaman(tujuan);
             }
             catch (Exception ex)
             {

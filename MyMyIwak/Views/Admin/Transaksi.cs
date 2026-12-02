@@ -83,8 +83,10 @@ namespace MyMyIwak.Views.Admin
             {
                 string sb = Convert.ToString(row.Cells["colPembayaran"].Value) ?? "";
                 string sk = Convert.ToString(row.Cells["colPengiriman"].Value) ?? "";
-                if (sb == "Menunggu") menunggu++;
-                if (sk == "Dikirim") dikirim++;
+                if (sb == "Menunggu")
+                    menunggu++;
+                if (sk == "Dikirim")
+                    dikirim++;
             }
 
             label4.Text = dgvTransaksi.Rows.Count.ToString();
@@ -116,10 +118,13 @@ namespace MyMyIwak.Views.Admin
                 return (ik?.Jenis ?? "Ikan") + " x" + d.Jumlah;
             });
 
-            string pesan = "ID: TR" + t.IdTransaksi.ToString("D5")
+            string pesan = "ID: TR"
+                + t.IdTransaksi.ToString("D5")
                 + "\nMetode: " + t.MetodePembayaran
-                + "\nBarang: " + string.Join(", ", rincian)
-                + "\nTotal Tagihan: Rp " + t.TotalPembayaran.ToString("N0", id)
+                + "\nBarang: "
+                + string.Join(", ", rincian)
+                + "\nTotal Tagihan: Rp "
+                + t.TotalPembayaran.ToString("N0", id)
                 + "\n\nYes = Validasi (Lunas)"
                 + "\nNo = Tolak & Kembalikan Stok";
 
@@ -133,26 +138,27 @@ namespace MyMyIwak.Views.Admin
             {
                 if (hasil == DialogResult.Yes)
                 {
-                    AppServices.Transaksi.ValidasiPembayaran(
-                        Role.Admin,
-                        t.IdTransaksi);
+                    AppServices.Transaksi.ValidasiPembayaran(Role.Admin, t.IdTransaksi);
                 }
                 else if (hasil == DialogResult.No)
                 {
-                    AppServices.Transaksi.TolakPembayaran(
-                        Role.Admin,
-                        t.IdTransaksi);
+                    AppServices.Transaksi.TolakPembayaran(Role.Admin, t.IdTransaksi);
 
                     foreach (var d in t.Detail)
                     {
                         var ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
-                        ik?.TambahStok(d.Jumlah);
+                        if (ik != null)
+                        {
+                            ik.TambahStok(d.Jumlah);
+                            AppServices.IkanRepo.Update(ik);
+                        }
                     }
 
                     var kr = AppServices.PengirimanRepo.AmbilByTransaksi(t.IdTransaksi);
                     if (kr != null && kr.Status == StatusPengiriman.Menunggu)
                     {
                         kr.Batalkan();
+                        AppServices.PengirimanRepo.UpdateStatus(kr);
                     }
                 }
                 else
@@ -170,7 +176,9 @@ namespace MyMyIwak.Views.Admin
 
         private void dgvTransaksi_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value == null)
+            if (e.RowIndex < 0
+                || e.ColumnIndex < 0
+                || e.Value == null)
                 return;
 
             string kolom = dgvTransaksi.Columns[e.ColumnIndex].Name;

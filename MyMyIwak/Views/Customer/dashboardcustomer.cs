@@ -11,8 +11,7 @@ namespace MyMyIwak.Views.Customer
     public partial class dashboardcustomer : Form
     {
         private readonly CultureInfo id = new CultureInfo("id-ID");
-        private readonly ComponentResourceManager res =
-            new ComponentResourceManager(typeof(dashboardcustomer));
+        private readonly ComponentResourceManager res = new ComponentResourceManager(typeof(dashboardcustomer));
         private readonly Ikan?[] slotIkan = new Ikan?[3];
         private int halaman = 0;
         private Button btnPrev = null!;
@@ -94,12 +93,7 @@ namespace MyMyIwak.Views.Customer
         {
             Panel[] fotoPnl = { panel4, panel5, panel6 };
             Label[] namaLbl = { label1, label3, label2 };
-            Button[] btnKrg =
-            {
-                btnTambahKeranjang1,
-                btnTambahKeranjang2,
-                btnTambahKeranjang3
-            };
+            Button[] btnKrg = { btnTambahKeranjang1, btnTambahKeranjang2, btnTambahKeranjang3 };
             Button[] btnDet = { btnDetail1, btnDetail2, btnDetail3 };
 
             for (int i = 0; i < 3; i++)
@@ -146,12 +140,7 @@ namespace MyMyIwak.Views.Customer
             Panel[] fotoPnl = { panel4, panel5, panel6 };
             Label[] namaLbl = { label1, label3, label2 };
             Label[] hargaLbl = { label4, label5, label6 };
-            Button[] btnKrg =
-            {
-                btnTambahKeranjang1,
-                btnTambahKeranjang2,
-                btnTambahKeranjang3
-            };
+            Button[] btnKrg = { btnTambahKeranjang1, btnTambahKeranjang2, btnTambahKeranjang3 };
             Button[] btnDet = { btnDetail1, btnDetail2, btnDetail3 };
 
             int mulai = halaman * 3;
@@ -205,7 +194,7 @@ namespace MyMyIwak.Views.Customer
 
         private void BukaDetail(Ikan ikan)
         {
-            using var detail = new DetailProduk(
+            var detail = new DetailProduk(
                 ikan.Id_ikan,
                 ikan.Jenis,
                 (int)ikan.Harga,
@@ -213,8 +202,7 @@ namespace MyMyIwak.Views.Customer
                 ikan.Stok,
                 ikan.Deskripsi,
                 AmbilFotoById(ikan.Id_ikan));
-            detail.ShowDialog(this);
-            MuatKatalog();
+            AppServices.GantiHalaman(detail);
         }
     }
 }

@@ -6,8 +6,6 @@ namespace MyMyIwak.Views
 {
     public partial class SidebarOwner : UserControl
     {
-        private static Form? antreanHalaman;
-
         public SidebarOwner()
         {
             InitializeComponent();
@@ -40,44 +38,12 @@ namespace MyMyIwak.Views
         private void PindahHalaman(Form tujuan)
         {
             Form? asal = FindForm();
-            if (asal == null || asal.GetType() == tujuan.GetType())
+            if (asal != null && asal.GetType() == tujuan.GetType())
             {
                 tujuan.Dispose();
                 return;
             }
-
-            if (asal is not FormDashboardOwner)
-            {
-                if (tujuan is FormDashboardOwner)
-                {
-                    tujuan.Dispose();
-                    antreanHalaman = null;
-                }
-                else
-                {
-                    antreanHalaman = tujuan;
-                }
-                asal.Close();
-                return;
-            }
-
-            Form? buka = tujuan;
-            while (buka != null)
-            {
-                antreanHalaman = null;
-                using (buka)
-                {
-                    buka.ShowDialog(asal);
-                }
-                if (!AppServices.Auth.SudahLogin)
-                {
-                    antreanHalaman?.Dispose();
-                    antreanHalaman = null;
-                    asal.Close();
-                    return;
-                }
-                buka = antreanHalaman;
-            }
+            AppServices.GantiHalaman(tujuan);
         }
 
         private void panel1_Paint(object sender, PaintEventArgs e) { }
@@ -93,11 +59,9 @@ namespace MyMyIwak.Views
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            antreanHalaman?.Dispose();
-            antreanHalaman = null;
             if (AppServices.Auth.SudahLogin)
                 AppServices.Auth.Logout();
-            FindForm()?.Close();
+            AppServices.GantiHalaman(new FormTampilanAwal());
         }
     }
 }
