@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Linq;
 using Npgsql;
 
 namespace MyMyIwak.Database
@@ -120,6 +121,7 @@ namespace MyMyIwak.Database
                                 id_transaksi INTEGER NOT NULL,
                                 id_ikan INTEGER NOT NULL,
                                 jumlah INTEGER NOT NULL CHECK (jumlah > 0),
+                                harga_satuan BIGINT NOT NULL DEFAULT 0 CHECK (harga_satuan >= 0),
                                 CONSTRAINT fk_detail_transaksi
                                     FOREIGN KEY (id_transaksi)
                                     REFERENCES transaksi(id_transaksi)
@@ -154,6 +156,7 @@ namespace MyMyIwak.Database
                                 ongkir BIGINT NOT NULL CHECK (ongkir >= 0),
                                 status VARCHAR(30) NOT NULL,
                                 waktu_kirim TIMESTAMP,
+                                waktu_diterima TIMESTAMP,
                                 CONSTRAINT fk_pengiriman_transaksi
                                     FOREIGN KEY (id_transaksi)
                                     REFERENCES transaksi(id_transaksi)
@@ -164,13 +167,38 @@ namespace MyMyIwak.Database
                             );"
                         };
 
-                        foreach (string query in queries)
+                        // Migrasi ringan untuk database lama yang tabelnya sudah dibuat sebelumnya.
+                        string[] migrations =
+                        {
+                            "ALTER TABLE detail_transaksi ADD COLUMN IF NOT EXISTS harga_satuan BIGINT NOT NULL DEFAULT 0 CHECK (harga_satuan >= 0);",
+                            "ALTER TABLE pengiriman ADD COLUMN IF NOT EXISTS waktu_diterima TIMESTAMP;",
+                            "UPDATE pengiriman SET status='Dikemas' WHERE LOWER(status)='diproses';"
+                        };
+
+                        foreach (string query in queries.Concat(migrations))
                         {
                             using (NpgsqlCommand cmd =
                                 new NpgsqlCommand(query, conn, transaction))
                             {
                                 cmd.ExecuteNonQuery();
                             }
+                        }
+
+                        // Sinkronkan sequence jika ada data yang pernah dimasukkan dengan ID manual.
+                        var sequences = new (string Table, string Column)[]
+                        {
+                            ("akun", "id_akun"), ("ikan", "id_ikan"),
+                            ("layanan_pengiriman", "id_layanan"), ("foto_ikan", "id_foto_ikan"),
+                            ("keranjang", "id_keranjang"), ("komentar", "id_komentar"),
+                            ("transaksi", "id_transaksi"), ("detail_transaksi", "id_detail_transaksi"),
+                            ("faktur", "id_faktur"), ("pengiriman", "id_pengiriman")
+                        };
+                        foreach (var item in sequences)
+                        {
+                            using var cmd = new NpgsqlCommand(
+                                $"SELECT setval(pg_get_serial_sequence('{item.Table}','{item.Column}'), GREATEST(COALESCE((SELECT MAX({item.Column}) FROM {item.Table}),1),1), EXISTS(SELECT 1 FROM {item.Table}))",
+                                conn, transaction);
+                            cmd.ExecuteScalar();
                         }
 
                         transaction.Commit();

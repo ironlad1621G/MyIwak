@@ -94,5 +94,13 @@ namespace MyMyIwak.Controllers
 
             repository.Update(ikan);
         }
+
+        public void KurangiStok(Role peran, int id_ikan, int jumlah)
+        {
+            PastikanPengelola(peran);
+            Ikan ikan = AmbilIkanAktif(id_ikan);
+            ikan.KurangiStok(jumlah);
+            repository.Update(ikan);
+        }
     }
 }

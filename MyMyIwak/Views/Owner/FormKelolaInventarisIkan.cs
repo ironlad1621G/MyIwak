@@ -137,7 +137,10 @@ namespace MyMyIwak.Views.Owner
                     }
                     else if (selisih < 0)
                     {
-                        ikan.KurangiStok(-selisih);
+                        AppServices.Ikan.KurangiStok(
+                            peran,
+                            ikan.Id_ikan,
+                            -selisih);
                     }
 
                     MuatData();

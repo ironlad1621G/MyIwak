@@ -324,7 +324,7 @@ namespace MyMyIwak.Views.Customer
                 {
                     IdIkan = ikan.Id_ikan,
                     Nama = ikan.Jenis,
-                    Harga = (int)ikan.Harga,
+                    Harga = ikan.Harga,
                     Jumlah = k.Jumlah
                 });
                 terbeli.Add(k);
@@ -338,7 +338,7 @@ namespace MyMyIwak.Views.Customer
 
             int sel = cmbLayananPengiriman.SelectedIndex;
             bool valid = sel >= 0 && sel < layanan.Count;
-            int ongkirPilih = valid ? (int)layanan[sel].Ongkir : 20000;
+            long ongkirPilih = valid ? layanan[sel].Ongkir : 20000;
             int idLay = valid ? layanan[sel].IdLayanan : 1;
 
             using var co = new Checkout(items, ongkirPilih, idLay);

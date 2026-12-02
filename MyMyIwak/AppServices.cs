@@ -1,6 +1,7 @@
 ﻿using MyMyIwak.Controllers;
 using MyMyIwak.Models;
 using MyMyIwak.Repositories;
+using MyMyIwak.Database;
 
 namespace MyMyIwak
 {
@@ -25,13 +26,17 @@ namespace MyMyIwak
 
         static AppServices()
         {
-            AkunRepo = new AkunRepositoryMemori();
-            IkanRepo = new IkanRepositoryMemori();
-            KeranjangRepo = new KeranjangRepositoryMemori();
-            KomentarRepo = new KomentarRepositoryMemori();
-            LayananRepo = new LayananPengirimanRepositoryMemori();
-            TransaksiRepo = new TransaksiRepositoryMemori();
-            PengirimanRepo = new PengirimanRepositoryMemori();
+            // Siapkan tabel (termasuk migrasi ringan) sebelum repository digunakan.
+            DbInit.CreateTables();
+
+            var db = new DbConn();
+            AkunRepo = new AkunRepositoryPostgres(db);
+            IkanRepo = new IkanRepositoryPostgres(db);
+            KeranjangRepo = new KeranjangRepositoryPostgres(db);
+            KomentarRepo = new KomentarRepositoryPostgres(db);
+            LayananRepo = new LayananPengirimanRepositoryPostgres(db);
+            TransaksiRepo = new TransaksiRepositoryPostgres(db);
+            PengirimanRepo = new PengirimanRepositoryPostgres(db);
 
             Setup = new SetupController(AkunRepo);
             Auth = new AuthController(AkunRepo);
@@ -47,22 +52,30 @@ namespace MyMyIwak
 
         private static void IsiDataAwal()
         {
-            // Akun contoh untuk tes 3 role:
-            // Owner    : owner / owner123
-            // Admin    : admin / admin123
-            // Customer : customer / cust123
-            Owner owner = Setup.BuatOwnerPertama("owner", "Pak Owner", "owner123", "081111111111", "Surabaya");
-            Akun.TambahAdmin(owner, "admin", "Admin MyIwak", "admin123", "082222222222", "Surabaya");
-            Auth.Register("customer", "Budi Santoso", "cust123", "083333333333", "Sidoarjo");
+            // Akun contoh hanya dibuat ketika database belum memiliki Owner.
+            if (Setup.PerluSetup())
+            {
+                Owner owner = Setup.BuatOwnerPertama("owner", "Pak Owner", "owner123", "081111111111", "Surabaya");
+                Akun.TambahAdmin(owner, "admin", "Admin MyIwak", "admin123", "082222222222", "Surabaya");
+                Auth.Register("customer", "Budi Santoso", "cust123", "083333333333", "Sidoarjo");
+            }
 
-            // Layanan pengiriman
-            LayananRepo.Tambah(new Layananpengiriman(1, "Reguler", 20000, "2-3 hari"));
-            LayananRepo.Tambah(new Layananpengiriman(2, "Kilat", 45000, "1 hari"));
+            if (LayananRepo.AmbilSemua().Count == 0)
+            {
+                LayananRepo.Tambah(new Layananpengiriman(1, "Reguler", 20000, "2-3 hari"));
+                LayananRepo.Tambah(new Layananpengiriman(2, "Kilat", 45000, "1 hari"));
+            }
 
-            // Contoh data ikan awal
-            Ikan.TambahIkan(Role.Owner, new Ikan(1, "Ikan Cupang Biru", "Biru", 3, 10, 25000, "Cupang halfmoon warna biru cerah.", true));
-            Ikan.TambahIkan(Role.Owner, new Ikan(2, "Ikan Cupang Hijau", "Hijau", 3, 8, 35000, "Cupang plakat warna hijau metalik.", true));
-            Ikan.TambahIkan(Role.Owner, new Ikan(3, "Ikan Cupang Orange", "Orange", 4, 5, 45000, "Cupang koi warna orange terang.", true));
+            if (Ikan.Katalog().Count == 0)
+            {
+                int id = 1;
+                while (IkanRepo.AmbilById(id) != null) id++;
+                Ikan.TambahIkan(Role.Owner, new Ikan(id++, "Ikan Cupang Biru", "Biru", 3, 10, 25000, "Cupang halfmoon warna biru cerah.", true));
+                while (IkanRepo.AmbilById(id) != null) id++;
+                Ikan.TambahIkan(Role.Owner, new Ikan(id++, "Ikan Cupang Hijau", "Hijau", 3, 8, 35000, "Cupang plakat warna hijau metalik.", true));
+                while (IkanRepo.AmbilById(id) != null) id++;
+                Ikan.TambahIkan(Role.Owner, new Ikan(id, "Ikan Cupang Orange", "Orange", 4, 5, 45000, "Cupang koi warna orange terang.", true));
+            }
         }
     }
 }

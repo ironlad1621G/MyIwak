@@ -8,6 +8,8 @@ namespace MyMyIwak.Models
         private string no_telepon = "";
         private string alamat = "";
 
+        internal string PasswordTersimpan => password;
+
         public int Id_akun { get; private set; }
 
         public bool Is_active { get; private set; }
@@ -66,7 +68,7 @@ namespace MyMyIwak.Models
 
         public abstract Role Role { get; }
 
-        protected Akun(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active)
+        protected Akun(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active, bool passwordSudahHash = false)
         {
             if (id_akun < 0)
             {
@@ -119,6 +121,7 @@ namespace MyMyIwak.Models
             {
                 throw new ArgumentException("Password tidak boleh kosong");
             }
+
             password = value;
         }
 

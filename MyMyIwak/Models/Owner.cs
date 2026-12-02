@@ -4,8 +4,8 @@ namespace MyMyIwak.Models
 {
     internal class Owner : Akun, IPengelolaAkun
     {
-        public Owner(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active)
-            : base(id_akun, username, nama_lengkap, password, no_telepon, alamat, is_active)
+        public Owner(int id_akun, string username, string nama_lengkap, string password, string no_telepon, string alamat, bool is_active, bool passwordSudahHash = false)
+            : base(id_akun, username, nama_lengkap, password, no_telepon, alamat, is_active, passwordSudahHash)
         {
         }
 

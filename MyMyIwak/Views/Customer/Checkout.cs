@@ -4,7 +4,6 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 using MyMyIwak.Models;
-using MyMyIwak.Repositories;
 
 namespace MyMyIwak.Views.Customer
 {
@@ -12,20 +11,20 @@ namespace MyMyIwak.Views.Customer
     {
         public int IdIkan { get; set; }
         public string Nama { get; set; } = "";
-        public int Harga { get; set; }
+        public long Harga { get; set; }
         public int Jumlah { get; set; }
     }
 
     public partial class Checkout : Form
     {
-        private int ongkir = 20000;
+        private long ongkir = 20000;
         private int idLayanan = 1;
         private static readonly CultureInfo Id = new CultureInfo("id-ID");
 
         private List<ItemCheckout> items = new();
         private List<Layananpengiriman> daftarLay = new();
         private ComboBox? cmbKurir;
-        private int subtotal = 0;
+        private long subtotal = 0;
 
         public Checkout()
         {
@@ -36,7 +35,7 @@ namespace MyMyIwak.Views.Customer
 
         public Checkout(
             List<ItemCheckout> items,
-            int ongkir = 20000,
+            long ongkir = 20000,
             int idLayanan = 1) : this()
         {
             this.items = items;
@@ -92,7 +91,7 @@ namespace MyMyIwak.Views.Customer
                 if (idx >= 0 && idx < daftarLay.Count)
                 {
                     idLayanan = daftarLay[idx].IdLayanan;
-                    ongkir = (int)daftarLay[idx].Ongkir;
+                    ongkir = daftarLay[idx].Ongkir;
                     lblOng.Text = Rp(ongkir);
                     lblTotal.Text = Rp(subtotal + ongkir);
                 }
@@ -124,7 +123,7 @@ namespace MyMyIwak.Views.Customer
 
             foreach (var it in items)
             {
-                int sub = it.Harga * it.Jumlah;
+                long sub = it.Harga * it.Jumlah;
                 subtotal += sub;
                 dgvItem.Rows.Add(
                     it.Nama,
@@ -339,15 +338,15 @@ namespace MyMyIwak.Views.Customer
             if (!TampilkanPopupBayar())
                 return;
 
-            int idTrx = 1;
-            while (AppServices.TransaksiRepo.AmbilById(idTrx) != null)
-            {
-                idTrx++;
-            }
+            int idTrx = AppServices.TransaksiRepo.IdBerikutnya();
 
-            var metode = cmbMetode.SelectedIndex == 2
-                ? MetodePembayaran.Qris
-                : MetodePembayaran.TransferBank;
+            var metode = cmbMetode.SelectedIndex switch
+            {
+                0 or 1 => MetodePembayaran.TransferBank,
+                2 => MetodePembayaran.Qris,
+                3 => MetodePembayaran.COD,
+                _ => throw new InvalidOperationException("Metode pembayaran tidak dikenal.")
+            };
 
             var trx = new Models.Transaksi(
                 idTrx,
@@ -357,23 +356,18 @@ namespace MyMyIwak.Views.Customer
                 StatusPembayaran.Menunggu,
                 subtotal + ongkir);
 
-            int idDet = idTrx * 100 + 1;
             foreach (var it in items)
             {
                 trx.TambahDetail(new Detailtransaksi(
-                    idDet++,
+                    0,
                     idTrx,
                     it.IdIkan,
                     it.Jumlah,
                     it.Harga));
-                var ikan = AppServices.IkanRepo.AmbilById(it.IdIkan)!;
-                ikan.KurangiStok(it.Jumlah);
             }
 
-            (AppServices.TransaksiRepo as TransaksiRepositoryMemori)?.Tambah(trx);
-
             var kirim = new Models.Pengiriman(
-                idTrx,
+                AppServices.PengirimanRepo.IdBerikutnya(),
                 idTrx,
                 idLayanan,
                 txtNama.Text.Trim(),
@@ -381,7 +375,9 @@ namespace MyMyIwak.Views.Customer
                 txtAlamat.Text.Trim(),
                 ongkir,
                 StatusPengiriman.Menunggu);
-            (AppServices.PengirimanRepo as PengirimanRepositoryMemori)?.Tambah(kirim);
+
+            // Transaksi, detail, pengiriman, dan pengurangan stok disimpan atomik di PostgreSQL.
+            AppServices.TransaksiRepo.BuatPesanan(trx, kirim);
 
             MessageBox.Show(
                 "Pesanan berhasil dibuat! Menunggu validasi pembayaran oleh Admin.",
