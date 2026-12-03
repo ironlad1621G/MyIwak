@@ -480,3 +480,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Database credentials
+MyMyIwak/koneksi.txt
+client_secret.json
+
+#
+credentials.json

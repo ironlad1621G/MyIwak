@@ -17,7 +17,7 @@ namespace MyMyIwak
         public static ILayananPengirimanRepository LayananRepo { get; }
         public static ITransaksiRepository TransaksiRepo { get; }
         public static IPengirimanRepository PengirimanRepo { get; }
-
+        public static IFotoIkanRepositories FotoIkanRepo { get; }
         public static SetupController Setup { get; }
         public static AuthController Auth { get; }
         public static AkunController Akun { get; }
@@ -32,6 +32,7 @@ namespace MyMyIwak
             DbInit.CreateTables();
 
             var db = new DbConn();
+            FotoIkanRepo = new FotoIkanRepositoriesPostgres(db);
             AkunRepo = new AkunRepositoryPostgres(db);
             IkanRepo = new IkanRepositoryPostgres(db);
             KeranjangRepo = new KeranjangRepositoryPostgres(db);
@@ -43,7 +44,7 @@ namespace MyMyIwak
             Setup = new SetupController(AkunRepo);
             Auth = new AuthController(AkunRepo);
             Akun = new AkunController(AkunRepo);
-            Ikan = new IkanController(IkanRepo);
+            Ikan = new IkanController(IkanRepo, FotoIkanRepo);
             Keranjang = new KeranjangController(KeranjangRepo, IkanRepo, LayananRepo);
             Komentar = new KomentarController(KomentarRepo, IkanRepo);
             Transaksi = new TransaksiController(TransaksiRepo);

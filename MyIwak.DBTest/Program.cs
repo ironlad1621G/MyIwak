@@ -5,14 +5,18 @@ namespace MyIwak.DatabaseTest
 {
     internal class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             try
             {
-                DbInit.CreateTables();
-                DbSeeder.Seed();
+                //DbInit.CreateTables();
+                //DbSeeder.Seed();
 
-                Console.WriteLine("Database berhasil diinisialisasi!");
+                string fileId = await GdriveFoto.UploadAsync(@"C:\Users\lenovo\OneDrive\Pictures\Screenshot 2026-10-01 200002.png");
+
+                Console.WriteLine("P Sukses!");
+                Console.WriteLine("FileID: " + fileId);
+                Console.WriteLine("Cek di: https://drive.google.com/file/d/" + fileId + "/view");
             }
             catch (Exception ex)
             {

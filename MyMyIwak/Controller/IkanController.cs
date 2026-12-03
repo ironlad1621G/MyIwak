@@ -1,15 +1,18 @@
 ﻿using MyMyIwak.Models;
 using MyMyIwak.Repositories;
+using static System.Windows.Forms.LinkLabel;
 
 namespace MyMyIwak.Controllers
 {
     public class IkanController
     {
         private readonly IIkanRepository repository;
+        private readonly IFotoIkanRepositories fotoRepo;
 
-        public IkanController(IIkanRepository repository)
+        public IkanController(IIkanRepository repository, IFotoIkanRepositories fotoRepo)
         {
             this.repository = repository;
+            this.fotoRepo = fotoRepo;
         }
 
         private void PastikanPengelola(Role peran)
@@ -101,6 +104,19 @@ namespace MyMyIwak.Controllers
             Ikan ikan = AmbilIkanAktif(id_ikan);
             ikan.KurangiStok(jumlah);
             repository.Update(ikan);
+        }
+
+        public void SimpanFoto(Role peran, int id_ikan, string link)
+        {
+            PastikanPengelola(peran);
+            AmbilIkanAktif(id_ikan);
+
+            if (string.IsNullOrWhiteSpace(link))
+            {
+                throw new ArgumentException("Link foto tidak boleh kosong.");
+            }
+
+            fotoRepo.Simpan(id_ikan, link);
         }
     }
 }

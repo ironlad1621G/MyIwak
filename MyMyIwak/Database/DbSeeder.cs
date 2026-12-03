@@ -1,4 +1,4 @@
-﻿
+﻿        
 using System;
 using Npgsql;
 
@@ -25,7 +25,8 @@ namespace MyMyIwak.Database
                             (2, 'user01', 'Andi Pratama', 'user123', '081234567802', 'Jember', 'user', TRUE),
                             (3, 'user02', 'Budi Santoso', 'user123', '081234567803', 'Bondowoso', 'user', TRUE),
                             (4, 'user03', 'Citra Lestari', 'user123', '081234567804', 'Banyuwangi', 'user', TRUE),
-                            (5, 'user04', 'Dewi Anggraini', 'user123', '081234567805', 'Lumajang', 'user', TRUE)
+                            (5, 'user04', 'Dewi Anggraini', 'user123', '081234567805', 'Lumajang', 'user', TRUE),
+                            (6, 'owner', 'HaydenMUlyadi','owner123','080808080808','ngawi','owner', TRUE)
                             ON CONFLICT (id_akun) DO NOTHING;
                         ");
 
