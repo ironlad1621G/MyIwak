@@ -12,7 +12,7 @@ namespace MyIwak.DatabaseTest
                 //DbInit.CreateTables();
                 //DbSeeder.Seed();
 
-                string fileId = await GdriveFoto.UploadAsync(@"C:\\Users\\Ushanka\\OneDrive\\Pictures\\Screenshots 1\\Screenshot 2026-11-13 102356.png");
+                string fileId = await GdriveFoto.UploadAsync(@"C:\Users\lenovo\OneDrive\Pictures\Screenshot 2026-10-01 200002.png");
 
                 Console.WriteLine("P Sukses!");
                 Console.WriteLine("FileID: " + fileId);
