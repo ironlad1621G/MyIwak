@@ -2,7 +2,10 @@
 using Google.Apis.Drive.v3;
 using Google.Apis.Services;
 using Google.Apis.Util.Store;
-
+using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace MyMyIwak.Database
 {
@@ -13,26 +16,47 @@ namespace MyMyIwak.Database
         public static async Task<DriveService> GetServiceAsync()
         {
             if (service != null)
-            {
                 return service;
-            }
-            string secretPath = Path.Combine(AppContext.BaseDirectory, "client_secret.json");
-            if (!File.Exists(secretPath))
-            {
-                throw new FileNotFoundException("json ga ketemu");
-            }
-            string tokenFolder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MyIwak", "Token");
 
-            UserCredential credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(GoogleClientSecrets.FromFile(secretPath).Secrets,
-                new[] { DriveService.Scope.DriveFile }, "MyIwak", CancellationToken.None,
-                new FileDataStore(tokenFolder, true));
+            string credentialsPath =
+                Path.Combine(AppContext.BaseDirectory, "credentials.json");
 
-            service = new DriveService(new BaseClientService.Initializer
+            if (!File.Exists(credentialsPath))
             {
-                HttpClientInitializer = credential,
-                ApplicationName = "MyIwak"
-            });
+                throw new FileNotFoundException(
+                    "credentials.json tidak ditemukan.",
+                    credentialsPath);
+            }
+
+            string tokenPath = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),
+                "MyMyIwak",
+                "GoogleDriveToken");
+
+            Directory.CreateDirectory(tokenPath);
+
+            UserCredential credential;
+
+            using (var stream = new FileStream(
+                credentialsPath,
+                FileMode.Open,
+                FileAccess.Read))
+            {
+                credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+                    GoogleClientSecrets.FromStream(stream).Secrets,
+                    new[] { DriveService.Scope.DriveFile },
+                    "owner",
+                    CancellationToken.None,
+                    new FileDataStore(tokenPath, true));
+            }
+
+            service = new DriveService(
+                new BaseClientService.Initializer
+                {
+                    HttpClientInitializer = credential,
+                    ApplicationName = "MyMyIwak"
+                });
 
             return service;
         }
