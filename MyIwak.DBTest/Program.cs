@@ -16,7 +16,6 @@ namespace MyIwak.DatabaseTest
 
                 Console.WriteLine("P Sukses!");
                 Console.WriteLine("FileID: " + fileId);
-                Console.WriteLine("Cek di: https://drive.google.com/file/d/" + fileId + "/view");
             }
             catch (Exception ex)
             {
