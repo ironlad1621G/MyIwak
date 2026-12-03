@@ -76,6 +76,9 @@ namespace MyMyIwak.Database
             return detailFile.WebContentLink
                 ?? detailFile.WebViewLink
                 ?? $"https://drive.google.com/file/d/{fileTerunggah.Id}/view";
+
+            //return detailFile.WebViewLink
+            //    ?? $"https://drive.google.com/file/d/{fileTerunggah.Id}/view";
         }
     }
 }
