@@ -4,7 +4,7 @@ using System.Text;
 
 namespace MyMyIwak.Repositories
 {
-    internal interface IFotoIkanRepositories
+    public interface IFotoIkanRepositories
     {
         string? AmbilLinkUtama(int idIkan);
         void Simpan(int idIkan, string link);

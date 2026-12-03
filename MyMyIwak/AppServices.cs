@@ -41,7 +41,7 @@ namespace MyMyIwak
             Setup = new SetupController(AkunRepo);
             Auth = new AuthController(AkunRepo);
             Akun = new AkunController(AkunRepo);
-            Ikan = new IkanController(IkanRepo);
+            Ikan = new IkanController(IkanRepo, FotoIkanRepo);
             Keranjang = new KeranjangController(KeranjangRepo, IkanRepo, LayananRepo);
             Komentar = new KomentarController(KomentarRepo, IkanRepo);
             Transaksi = new TransaksiController(TransaksiRepo);
