@@ -92,7 +92,7 @@ namespace MyMyIwak.Views.Customer
 
         private void PasangEventSekali()
         {
-            Panel[] fotoPnl = { panel4, panel5, panel6 };
+            Panel[] fotoPnl = { panelFotoIkan, panelFotoIkan2, panelFotoIkan3 };
             Label[] namaLbl = { label1, label3, label2 };
             Button[] btnKrg =
             {
@@ -143,7 +143,7 @@ namespace MyMyIwak.Views.Customer
             lblHal.Text = (halaman + 1) + " / " + totalHal;
 
             Panel[] kartu = { panel1, panel2, panel3 };
-            Panel[] fotoPnl = { panel4, panel5, panel6 };
+            Panel[] fotoPnl = { panelFotoIkan, panelFotoIkan2, panelFotoIkan3 };
             Label[] namaLbl = { label1, label3, label2 };
             Label[] hargaLbl = { label4, label5, label6 };
             Button[] btnKrg =
@@ -215,6 +215,21 @@ namespace MyMyIwak.Views.Customer
                 AmbilFotoById(ikan.Id_ikan));
             detail.ShowDialog(this);
             MuatKatalog();
+        }
+
+        private void panelFotoIkan_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void panelFotoIkan2_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void panelFotoIkan3_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

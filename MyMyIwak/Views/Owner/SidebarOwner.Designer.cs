@@ -38,7 +38,7 @@
             // 
             // panel1
             // 
-            panel1.BackgroundImage = Properties.Resources.Sidebar;
+            panel1.BackgroundImage = Properties.Resources.SIDEBARBARU;
             panel1.BackgroundImageLayout = ImageLayout.None;
             panel1.Controls.Add(btnLogout);
             panel1.Controls.Add(btnKelolaInventarisIkan);
@@ -95,12 +95,12 @@
             btnDashboard.UseVisualStyleBackColor = false;
             btnDashboard.Click += btnDashboard_Click;
             // 
-            // Sidebar
+            // SidebarOwner
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(panel1);
-            Name = "Sidebar";
+            Name = "SidebarOwner";
             Size = new Size(497, 1080);
             panel1.ResumeLayout(false);
             ResumeLayout(false);
