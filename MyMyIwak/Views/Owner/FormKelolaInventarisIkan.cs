@@ -217,7 +217,7 @@ namespace MyMyIwak.Views.Owner
                     form.numUmur.Maximum,
                     Math.Max(form.numUmur.Minimum, lama.Umur_bulan));
                 form.txtDeskripsi.Text = lama.Deskripsi;
-                form.lblNamaFoto.Text = "Kosongkan jika tidak ganti foto";
+                form.lblNamaFoto.Text = FormDataIkan.TeksFotoSaatIni(lama.Id_ikan);
             }
 
             form.btnSimpan.Enabled = true;
