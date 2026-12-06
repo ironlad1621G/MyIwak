@@ -30,11 +30,11 @@
         {
             btnKomentar = new Button();
             panel1 = new Panel();
+            btnPengiriman = new Button();
             btnLogout = new Button();
             btnTransaksi = new Button();
             btnKelolaInventarisIkan = new Button();
             btnDashboard = new Button();
-            btnPengiriman = new Button();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
@@ -51,7 +51,7 @@
             // 
             // panel1
             // 
-            panel1.BackgroundImage = Properties.Resources.Sidebar;
+            panel1.BackgroundImage = Properties.Resources.SIDEBARBARU;
             panel1.Controls.Add(btnPengiriman);
             panel1.Controls.Add(btnLogout);
             panel1.Controls.Add(btnKomentar);
@@ -62,6 +62,17 @@
             panel1.Name = "panel1";
             panel1.Size = new Size(494, 1074);
             panel1.TabIndex = 1;
+            // 
+            // btnPengiriman
+            // 
+            btnPengiriman.BackColor = Color.White;
+            btnPengiriman.Font = new Font("Segoe UI", 20.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnPengiriman.Location = new Point(69, 559);
+            btnPengiriman.Name = "btnPengiriman";
+            btnPengiriman.Size = new Size(358, 68);
+            btnPengiriman.TabIndex = 6;
+            btnPengiriman.Text = "Pengiriman";
+            btnPengiriman.UseVisualStyleBackColor = false;
             // 
             // btnLogout
             // 
@@ -105,17 +116,6 @@
             btnDashboard.TabIndex = 1;
             btnDashboard.Text = "Dashboard";
             btnDashboard.UseVisualStyleBackColor = false;
-            // 
-            // btnPengiriman
-            // 
-            btnPengiriman.BackColor = Color.White;
-            btnPengiriman.Font = new Font("Segoe UI", 20.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnPengiriman.Location = new Point(69, 559);
-            btnPengiriman.Name = "btnPengiriman";
-            btnPengiriman.Size = new Size(358, 68);
-            btnPengiriman.TabIndex = 6;
-            btnPengiriman.Text = "Pengiriman";
-            btnPengiriman.UseVisualStyleBackColor = false;
             // 
             // SidebarAdmin
             // 

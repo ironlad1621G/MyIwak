@@ -11,7 +11,6 @@ namespace MyMyIwak.Views.Customer
     public partial class Keranjang : Form
     {
         private readonly CultureInfo id = new CultureInfo("id-ID");
-        private readonly ComponentResourceManager resDash = new ComponentResourceManager(typeof(dashboardcustomer));
         private readonly HashSet<int> tidakDipilih = new();
         private List<Models.Keranjang> daftar = new();
         private List<Layananpengiriman> layanan = new();
@@ -48,17 +47,6 @@ namespace MyMyIwak.Views.Customer
             Activated += (s, e) => MuatKeranjang();
             MuatLayanan();
             MuatKeranjang();
-        }
-
-        private Image? AmbilFotoIkan(int idIkan)
-        {
-            int mod = ((idIkan - 1) % 3) + 1;
-            string key = mod == 2
-                ? "panel5.BackgroundImage"
-                : mod == 3
-                    ? "panel6.BackgroundImage"
-                    : "panel4.BackgroundImage";
-            return resDash.GetObject(key) as Image;
         }
 
         private void MuatLayanan()
@@ -160,14 +148,15 @@ namespace MyMyIwak.Views.Customer
                 HitungTotal();
             };
 
+            // foto diisi dari FotoCache (sumber yang sama dengan dashboard)
             var pic = new Panel
             {
                 Location = new Point(90, 14),
                 Size = new Size(120, 86),
-                BackgroundImage = AmbilFotoIkan(ikan.Id_ikan),
-                BackgroundImageLayout = ImageLayout.Stretch,
+                BackgroundImageLayout = ImageLayout.Zoom,
                 BorderStyle = BorderStyle.FixedSingle
             };
+            _ = FotoCache.IsiAsync(pic, ikan.Id_ikan);
 
             var lblNama = new Label
             {

@@ -59,7 +59,7 @@ namespace MyMyIwak.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Login Gagal");
+                MessageBox.Show(ex.InnerException?.Message ?? ex.Message, "Login Gagal");
             }
         }
     }

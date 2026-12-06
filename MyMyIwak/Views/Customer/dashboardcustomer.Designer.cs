@@ -35,19 +35,19 @@
             btnDetail1 = new Button();
             label4 = new Label();
             label1 = new Label();
-            panel4 = new Panel();
+            panelFotoIkan = new Panel();
             panel2 = new Panel();
             btnTambahKeranjang2 = new Button();
             btnDetail2 = new Button();
             label5 = new Label();
             label3 = new Label();
-            panel5 = new Panel();
+            panelFotoIkan2 = new Panel();
             panel3 = new Panel();
             btnTambahKeranjang3 = new Button();
             btnDetail3 = new Button();
             label6 = new Label();
             label2 = new Label();
-            panel6 = new Panel();
+            panelFotoIkan3 = new Panel();
             panel1.SuspendLayout();
             panel2.SuspendLayout();
             panel3.SuspendLayout();
@@ -67,7 +67,7 @@
             panel1.Controls.Add(btnDetail1);
             panel1.Controls.Add(label4);
             panel1.Controls.Add(label1);
-            panel1.Controls.Add(panel4);
+            panel1.Controls.Add(panelFotoIkan);
             panel1.Location = new Point(617, 500);
             panel1.Name = "panel1";
             panel1.Size = new Size(384, 450);
@@ -119,14 +119,14 @@
             label1.TabIndex = 0;
             label1.Text = "Ikan Cupang Biru";
             // 
-            // panel4
+            // panelFotoIkan
             // 
-            panel4.BackgroundImage = (Image)resources.GetObject("panel4.BackgroundImage");
-            panel4.BackgroundImageLayout = ImageLayout.Stretch;
-            panel4.Location = new Point(15, 17);
-            panel4.Name = "panel4";
-            panel4.Size = new Size(354, 286);
-            panel4.TabIndex = 2;
+            panelFotoIkan.BackgroundImageLayout = ImageLayout.Stretch;
+            panelFotoIkan.Location = new Point(15, 17);
+            panelFotoIkan.Name = "panelFotoIkan";
+            panelFotoIkan.Size = new Size(354, 286);
+            panelFotoIkan.TabIndex = 2;
+            panelFotoIkan.Paint += panelFotoIkan_Paint;
             // 
             // panel2
             // 
@@ -135,7 +135,7 @@
             panel2.Controls.Add(btnDetail2);
             panel2.Controls.Add(label5);
             panel2.Controls.Add(label3);
-            panel2.Controls.Add(panel5);
+            panel2.Controls.Add(panelFotoIkan2);
             panel2.Location = new Point(1025, 500);
             panel2.Name = "panel2";
             panel2.Size = new Size(384, 450);
@@ -187,14 +187,14 @@
             label3.TabIndex = 4;
             label3.Text = "Ikan Cupang Hijau";
             // 
-            // panel5
+            // panelFotoIkan2
             // 
-            panel5.BackgroundImage = (Image)resources.GetObject("panel5.BackgroundImage");
-            panel5.BackgroundImageLayout = ImageLayout.Stretch;
-            panel5.Location = new Point(16, 17);
-            panel5.Name = "panel5";
-            panel5.Size = new Size(354, 286);
-            panel5.TabIndex = 3;
+            panelFotoIkan2.BackgroundImageLayout = ImageLayout.Stretch;
+            panelFotoIkan2.Location = new Point(16, 17);
+            panelFotoIkan2.Name = "panelFotoIkan2";
+            panelFotoIkan2.Size = new Size(354, 286);
+            panelFotoIkan2.TabIndex = 3;
+            panelFotoIkan2.Paint += panelFotoIkan2_Paint;
             // 
             // panel3
             // 
@@ -203,7 +203,7 @@
             panel3.Controls.Add(btnDetail3);
             panel3.Controls.Add(label6);
             panel3.Controls.Add(label2);
-            panel3.Controls.Add(panel6);
+            panel3.Controls.Add(panelFotoIkan3);
             panel3.Location = new Point(1432, 500);
             panel3.Name = "panel3";
             panel3.Size = new Size(384, 450);
@@ -255,14 +255,14 @@
             label2.TabIndex = 3;
             label2.Text = "Ikan Cupang Orange";
             // 
-            // panel6
+            // panelFotoIkan3
             // 
-            panel6.BackgroundImage = (Image)resources.GetObject("panel6.BackgroundImage");
-            panel6.BackgroundImageLayout = ImageLayout.Stretch;
-            panel6.Location = new Point(16, 17);
-            panel6.Name = "panel6";
-            panel6.Size = new Size(354, 286);
-            panel6.TabIndex = 4;
+            panelFotoIkan3.BackgroundImageLayout = ImageLayout.Stretch;
+            panelFotoIkan3.Location = new Point(16, 17);
+            panelFotoIkan3.Name = "panelFotoIkan3";
+            panelFotoIkan3.Size = new Size(354, 286);
+            panelFotoIkan3.TabIndex = 4;
+            panelFotoIkan3.Paint += panelFotoIkan3_Paint;
             // 
             // dashboardcustomer
             // 
@@ -289,11 +289,11 @@
 
         private SidebarCustomer sidebarCustomer1;
         private Panel panel1;
-        private Panel panel4;
+        private Panel panelFotoIkan;
         private Panel panel2;
         private Panel panel3;
-        private Panel panel5;
-        private Panel panel6;
+        private Panel panelFotoIkan2;
+        private Panel panelFotoIkan3;
         private Label label1;
         private Label label3;
         private Label label2;

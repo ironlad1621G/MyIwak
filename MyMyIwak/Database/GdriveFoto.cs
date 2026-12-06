@@ -116,5 +116,13 @@ namespace MyMyIwak.Database
             return detailFile.WebViewLink
                 ?? $"https://drive.google.com/file/d/{fileTerunggah.Id}/view";
         }
+
+        private static readonly HttpClient http = new HttpClient();
+        public static async Task<Image> AmbilGambarAsync(string link)
+        {
+            byte[] data = await http.GetByteArrayAsync(link);
+            return Image.FromStream(new MemoryStream(data));
+        }
+            
     }
 }

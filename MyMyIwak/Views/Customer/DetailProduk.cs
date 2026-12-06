@@ -41,11 +41,11 @@ namespace MyMyIwak.Views.Customer
             lblUmur.Text = ": " + umur;
             lblDesk.Text = ": " + deskripsi;
 
-            if (foto != null)
-            {
-                pnlFoto.BackgroundImage = foto;
-                pnlFoto.Controls.Clear();
-            }
+            // buang gambar bawaan Designer, foto hanya dari Kelola Inventaris
+            pnlFoto.Controls.Clear();
+            pnlFoto.BackgroundImage = foto;                    // boleh null: bingkai kosong
+            pnlFoto.BackgroundImageLayout = ImageLayout.Zoom;  // tidak gepeng
+            _ = FotoCache.IsiAsync(pnlFoto, idIkan);           // sumber sama dengan dashboard dan keranjang
 
             btnKeranjang.Size = new Size(270, 50);
             btnBeliLangsung = new Button

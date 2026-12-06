@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Drawing;
 using MyMyIwak.Database;
 
 namespace MyIwak.DatabaseTest
@@ -12,11 +13,12 @@ namespace MyIwak.DatabaseTest
                 //DbInit.CreateTables();
                 //DbSeeder.Seed();
 
-                string fileId = await GdriveFoto.UploadAsync(@"C:\Users\lenovo\OneDrive\Pictures\Screenshot 2026-10-01 200002.png");
+                string link = await GdriveFoto.UploadAsync(@"C:\Users\lenovo\OneDrive\Pictures\Screenshot 2026-10-01 200002.png");
+                Image gambar = await GdriveFoto.AmbilGambarAsync(link);
+                Console.WriteLine($"Download Berhasil:  {gambar.Width}x{gambar.Height} piksel");
 
                 Console.WriteLine("P Sukses!");
-                Console.WriteLine("FileID: " + fileId);
-                Console.WriteLine("Cek di: https://drive.google.com/file/d/" + fileId + "/view");
+                Console.WriteLine("FileID: " + link);
             }
             catch (Exception ex)
             {

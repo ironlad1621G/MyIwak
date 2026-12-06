@@ -77,23 +77,31 @@ namespace MyMyIwak.Views.Admin
             return keluar;
         }
 
-        private void btnTambahData_Click(object? sender, EventArgs e)
+        private async void btnTambahData_Click(object? sender, EventArgs e)
         {
-            Ikan? baru = TampilkanFormData(null);
+            var (baru, pathFoto) = TampilkanFormData(null);
             if (baru == null) return;
 
+            UseWaitCursor = true;
+            btnTambahData.Enabled = false;
             try
             {
                 AppServices.Ikan.TambahIkan(PeranAktif(), baru);
+                await FormDataIkan.SimpanFotoJikaDipilihAsync(this, PeranAktif(), baru.Id_ikan, pathFoto);
                 MuatData();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Gagal");
             }
+            finally
+            {
+                btnTambahData.Enabled = true;
+                UseWaitCursor = false;
+            }
         }
 
-        private void dgvIkan_CellContentClick(object? sender, DataGridViewCellEventArgs e)
+        private async void dgvIkan_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
@@ -105,9 +113,10 @@ namespace MyMyIwak.Views.Admin
 
             if (kolom == "Edit")
             {
-                Ikan? hasil = TampilkanFormData(ikan);
+                var (hasil, pathFoto) = TampilkanFormData(ikan);
                 if (hasil == null) return;
 
+                UseWaitCursor = true;
                 try
                 {
                     Role peran = PeranAktif();
@@ -143,11 +152,16 @@ namespace MyMyIwak.Views.Admin
                             -selisih);
                     }
 
+                    await FormDataIkan.SimpanFotoJikaDipilihAsync(this, peran, ikan.Id_ikan, pathFoto);
                     MuatData();
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show(ex.Message, "Gagal");
+                }
+                finally
+                {
+                    UseWaitCursor = false;
                 }
             }
             else if (kolom == "Hapus")
@@ -185,16 +199,13 @@ namespace MyMyIwak.Views.Admin
             return long.TryParse(bersih, out harga) && harga > 0;
         }
 
-        private Ikan? TampilkanFormData(Ikan? lama)
+        private (Ikan? Ikan, string? PathFoto) TampilkanFormData(Ikan? lama)
         {
             using var form = new FormDataIkan();
             bool modeEdit = lama != null;
             form.Text = modeEdit
                 ? "Edit Data Ikan"
                 : "Tambah Data Ikan";
-
-            var lblP = form.Controls["lblPratinjau"];
-            if (lblP != null) lblP.Visible = false;
 
             if (modeEdit && lama != null)
             {
@@ -206,6 +217,7 @@ namespace MyMyIwak.Views.Admin
                     form.numUmur.Maximum,
                     Math.Max(form.numUmur.Minimum, lama.Umur_bulan));
                 form.txtDeskripsi.Text = lama.Deskripsi;
+                form.lblNamaFoto.Text = FormDataIkan.TeksFotoSaatIni(lama.Id_ikan);
             }
 
             form.btnSimpan.Enabled = true;
@@ -243,7 +255,7 @@ namespace MyMyIwak.Views.Admin
             };
 
             if (form.ShowDialog(this) != DialogResult.OK)
-                return null;
+                return (null, null);
 
             int idBaru = lama?.Id_ikan ?? 1;
             if (!modeEdit)
@@ -254,7 +266,7 @@ namespace MyMyIwak.Views.Admin
                 }
             }
 
-            return new Ikan(
+            var ikan = new Ikan(
                 idBaru,
                 form.txtJenis.Text.Trim(),
                 form.txtWarna.Text.Trim(),
@@ -263,6 +275,8 @@ namespace MyMyIwak.Views.Admin
                 hargaValid,
                 form.txtDeskripsi.Text.Trim(),
                 true);
+
+            return (ikan, form.PathFotoLokal);
         }
     }
 }

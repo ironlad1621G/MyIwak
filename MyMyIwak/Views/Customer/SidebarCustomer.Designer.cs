@@ -29,17 +29,17 @@
         private void InitializeComponent()
         {
             panel1 = new Panel();
+            btnLogout = new Button();
             btnProfilSaya = new Button();
             btnRiwayatTransaksi = new Button();
             btnKeranjang = new Button();
             btnDashboard = new Button();
-            btnLogout = new Button();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
             // panel1
             // 
-            panel1.BackgroundImage = Properties.Resources.Sidebar;
+            panel1.BackgroundImage = Properties.Resources.SIDEBARBARU;
             panel1.Controls.Add(btnLogout);
             panel1.Controls.Add(btnProfilSaya);
             panel1.Controls.Add(btnRiwayatTransaksi);
@@ -49,6 +49,17 @@
             panel1.Name = "panel1";
             panel1.Size = new Size(494, 1074);
             panel1.TabIndex = 0;
+            // 
+            // btnLogout
+            // 
+            btnLogout.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnLogout.Location = new Point(69, 982);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(101, 33);
+            btnLogout.TabIndex = 5;
+            btnLogout.Text = "Logout";
+            btnLogout.UseVisualStyleBackColor = true;
+            btnLogout.Click += btnLogout_Click;
             // 
             // btnProfilSaya
             // 
@@ -98,22 +109,13 @@
             btnDashboard.UseVisualStyleBackColor = false;
             btnDashboard.Click += btnDashboard_Click;
             // 
-            // btnLogout
-            // 
-            btnLogout.Font = new Font("Segoe UI", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnLogout.Location = new Point(69, 982);
-            btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(101, 33);
-            btnLogout.TabIndex = 5;
-            btnLogout.Text = "Logout";
-            btnLogout.UseVisualStyleBackColor = true;
-            btnLogout.Click += btnLogout_Click;
-            // 
             // SidebarCustomer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackgroundImageLayout = ImageLayout.Center;
             Controls.Add(panel1);
+            DoubleBuffered = true;
             Name = "SidebarCustomer";
             Size = new Size(497, 1080);
             panel1.ResumeLayout(false);
