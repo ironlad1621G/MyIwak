@@ -65,13 +65,13 @@ namespace MyMyIwak.Models
 
         public void KurangiJumlah(int jumlah)
         {
-            if (jumlah > 0 && Jumlah - jumlah >= 0)
+            if (jumlah > 0 && Jumlah - jumlah > 0)
             {
                 Jumlah -= jumlah;
             }
             else
             {
-                throw new ArgumentException("Jumlah harus lebih dari 0 dan tidak boleh kurang dari 0");
+                throw new ArgumentException("Jumlah pengurangan harus lebih dari 0 dan sisa harus lebih dari 0.");
             }
         }
 

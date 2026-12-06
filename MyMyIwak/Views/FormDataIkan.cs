@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -130,6 +131,146 @@ namespace MyMyIwak.Views
         private void btnPilihFoto_Click_1(object sender, EventArgs e)
         {
 
+        }
+
+        internal static int HitungBarangKeluar()
+        {
+            int keluar = 0;
+            var custs = AppServices.AkunRepo.AmbilByRole(Role.Customer);
+            foreach (var c in custs)
+            {
+                var trxs = AppServices.TransaksiRepo.AmbilByAkun(c.Id_akun);
+                foreach (var t in trxs)
+                {
+                    if (t.StatusPembayaran == StatusPembayaran.Ditolak)
+                        continue;
+                    keluar += t.Detail.Sum(d => d.Jumlah);
+                }
+            }
+            return keluar;
+        }
+
+        internal static bool CobaParseHarga(string teks, out long harga)
+        {
+            harga = 0;
+            string bersih = teks.Trim()
+                .Replace("Rp", "")
+                .Replace(" ", "");
+            int idxKoma = bersih.IndexOf(',');
+            if (idxKoma >= 0)
+                bersih = bersih.Substring(0, idxKoma);
+            bersih = bersih.Replace(".", "");
+            return long.TryParse(bersih, out harga) && harga > 0;
+        }
+
+        internal static int CariIdIkanBerikutnya(List<Ikan> katalog)
+        {
+            int idBaru = katalog.Count > 0 ? katalog.Max(i => i.Id_ikan) + 1 : 1;
+            while (AppServices.IkanRepo.AmbilById(idBaru) != null)
+                idBaru++;
+            return idBaru;
+        }
+
+        internal static bool TampilkanFormInventaris(
+            IWin32Window pemilik,
+            Role peran,
+            Ikan? lama,
+            List<Ikan> katalog)
+        {
+            using var form = new FormDataIkan();
+            bool modeEdit = lama != null;
+            form.Text = modeEdit ? "Edit Data Ikan" : "Tambah Data Ikan";
+
+            if (modeEdit && lama != null)
+            {
+                form.txtJenis.Text = lama.Jenis;
+                form.txtWarna.Text = lama.Warna;
+                form.txtStok.Text = lama.Stok.ToString();
+                form.txtHarga.Text = lama.Harga.ToString();
+                form.numUmur.Value = Math.Min(
+                    form.numUmur.Maximum,
+                    Math.Max(form.numUmur.Minimum, lama.Umur_bulan));
+                form.txtDeskripsi.Text = lama.Deskripsi;
+                form.lblNamaFoto.Text = TeksFotoSaatIni(lama.Id_ikan);
+            }
+
+            form.btnSimpan.Enabled = true;
+            form.btnSimpan.ForeColor = Color.White;
+
+            form.btnSimpan.Click += async (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(form.txtJenis.Text) ||
+                    string.IsNullOrWhiteSpace(form.txtWarna.Text))
+                {
+                    MessageBox.Show(form, "Jenis dan warna wajib diisi.", "Peringatan");
+                    return;
+                }
+                if (!int.TryParse(form.txtStok.Text.Trim(), out int stokValid) || stokValid < 0)
+                {
+                    MessageBox.Show(
+                        form,
+                        "Stok harus angka lebih dari atau sama dengan 0.",
+                        "Peringatan");
+                    return;
+                }
+                if (!CobaParseHarga(form.txtHarga.Text, out long hargaValid))
+                {
+                    MessageBox.Show(form, "Harga harus angka lebih dari Rp 0.", "Peringatan");
+                    return;
+                }
+
+                form.btnSimpan.Enabled = false;
+                form.UseWaitCursor = true;
+                try
+                {
+                    string jenis = form.txtJenis.Text.Trim();
+                    string warna = form.txtWarna.Text.Trim();
+                    int umur = (int)form.numUmur.Value;
+                    string deskripsi = form.txtDeskripsi.Text.Trim();
+                    int idTarget;
+
+                    if (modeEdit && lama != null)
+                    {
+                        idTarget = lama.Id_ikan;
+                        AppServices.Ikan.UbahIkan(
+                            peran, idTarget, jenis, warna, umur, deskripsi);
+
+                        if (hargaValid != lama.Harga)
+                            AppServices.Ikan.UbahHarga(peran, idTarget, hargaValid);
+
+                        int selisih = stokValid - lama.Stok;
+                        if (selisih > 0)
+                            AppServices.Ikan.TambahStok(peran, idTarget, selisih);
+                        else if (selisih < 0)
+                            AppServices.Ikan.KurangiStok(peran, idTarget, -selisih);
+                    }
+                    else
+                    {
+                        idTarget = CariIdIkanBerikutnya(katalog);
+                        var baru = new Ikan(
+                            idTarget, jenis, warna, umur, stokValid, hargaValid, deskripsi, true);
+                        AppServices.Ikan.TambahIkan(peran, baru);
+                    }
+
+                    await SimpanFotoJikaDipilihAsync(form, peran, idTarget, form.PathFotoLokal);
+                    form.DialogResult = DialogResult.OK;
+                    form.Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(form, ex.Message, "Gagal");
+                }
+                finally
+                {
+                    if (!form.IsDisposed)
+                    {
+                        form.btnSimpan.Enabled = true;
+                        form.UseWaitCursor = false;
+                    }
+                }
+            };
+
+            return form.ShowDialog(pemilik) == DialogResult.OK;
         }
     }
 }

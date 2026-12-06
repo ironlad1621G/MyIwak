@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using MyMyIwak.Models;
@@ -22,7 +22,6 @@ namespace MyMyIwak.Views.Owner
             btnTambahData.Click += btnTambahData_Click;
             dgvAkun.CellContentClick += dgvAkun_CellContentClick;
             dgvAkun.CellFormatting += dgvAkun_CellFormatting;
-            Activated += (s, e) => MuatData();
             MuatData();
         }
 
@@ -79,19 +78,12 @@ namespace MyMyIwak.Views.Owner
             var owner = AmbilOwner();
             if (owner == null) return;
 
-            string[]? data = TampilkanFormData(null);
-            if (data == null) return;
-
-            try
-            {
+            if (TampilkanFormData(null, data =>
                 AppServices.Akun.TambahAdmin(
                     owner,
-                    data[1], data[0], data[3], data[2], data[4]);
-                MuatData();
-            }
-            catch (Exception ex)
+                    data[1], data[0], data[3], data[2], data[4])))
             {
-                MessageBox.Show(ex.Message, "Gagal");
+                MuatData();
             }
         }
 
@@ -109,25 +101,19 @@ namespace MyMyIwak.Views.Owner
 
             if (kolom == "Edit")
             {
-                string[]? data = TampilkanFormData(
-                    new string[]
-                    {
-                        akun.Nama_lengkap,
-                        akun.Username,
-                        akun.No_telepon,
-                        "",
-                        akun.Alamat
-                    });
+                var awal = new string[]
+                {
+                    akun.Nama_lengkap,
+                    akun.Username,
+                    akun.No_telepon,
+                    "",
+                    akun.Alamat
+                };
 
-                if (data == null) return;
-                try
+                if (TampilkanFormData(awal, data =>
+                    AppServices.Akun.UbahProfil(akun, data[0], data[2], data[4])))
                 {
-                    AppServices.Akun.UbahProfil(akun, data[0], data[2], data[4]);
                     MuatData();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message, "Gagal");
                 }
             }
             else if (kolom == "StatusAksi")
@@ -163,7 +149,7 @@ namespace MyMyIwak.Views.Owner
             }
         }
 
-        private string[]? TampilkanFormData(string[]? data)
+        private bool TampilkanFormData(string[]? data, Action<string[]> saatSimpan)
         {
             using var form = new FormTambahAkunAdmin();
             bool modeEdit = data != null;
@@ -193,17 +179,13 @@ namespace MyMyIwak.Views.Owner
                     (!modeEdit && string.IsNullOrWhiteSpace(form.txtPassword.Text)))
                 {
                     MessageBox.Show(
+                        form,
                         "Isi semua data dengan benar.",
                         "Peringatan");
                     return;
                 }
-                form.DialogResult = DialogResult.OK;
-                form.Close();
-            };
 
-            if (form.ShowDialog(this) == DialogResult.OK)
-            {
-                return new string[]
+                var hasil = new string[]
                 {
                     form.txtNamaLengkap.Text.Trim(),
                     form.txtUsername.Text.Trim(),
@@ -211,8 +193,20 @@ namespace MyMyIwak.Views.Owner
                     form.txtPassword.Text,
                     form.txtAlamat.Text.Trim()
                 };
-            }
-            return null;
+
+                try
+                {
+                    saatSimpan(hasil);
+                    form.DialogResult = DialogResult.OK;
+                    form.Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(form, ex.Message, "Gagal");
+                }
+            };
+
+            return form.ShowDialog(this) == DialogResult.OK;
         }
 
         private void label2_Click(object sender, EventArgs e) { }

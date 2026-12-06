@@ -15,8 +15,6 @@ namespace MyMyIwak.Views
         public FormDashboardOwner()
         {
             InitializeComponent();
-            this.Activated += (s, e) =>
-            MuatRingkasan();
         }
 
         public void TampilkanDashboardOwner(

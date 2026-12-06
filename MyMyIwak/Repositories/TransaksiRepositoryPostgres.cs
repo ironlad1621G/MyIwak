@@ -11,15 +11,15 @@ namespace MyMyIwak.Repositories
 
         public Transaksi? AmbilById(int id_transaksi)
         {
-            var hasil = AmbilDaftar("SELECT id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar FROM transaksi WHERE id_transaksi=@id", id_transaksi);
+            var hasil = AmbilDaftar("SELECT id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar,sudah_ulas,bukti_bayar FROM transaksi WHERE id_transaksi=@id", id_transaksi);
             return hasil.Count == 0 ? null : hasil[0];
         }
 
         public List<Transaksi> AmbilByAkun(int id_akun) =>
-            AmbilDaftar("SELECT id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar FROM transaksi WHERE id_akun=@id ORDER BY tanggal DESC", id_akun);
+            AmbilDaftar("SELECT id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar,sudah_ulas,bukti_bayar FROM transaksi WHERE id_akun=@id ORDER BY tanggal DESC", id_akun);
 
         public List<Transaksi> AmbilMenungguValidasi() =>
-            AmbilDaftar("SELECT id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar FROM transaksi WHERE status_pembayaran=@status ORDER BY tanggal", (int?)null, StatusPembayaran.Menunggu.ToString());
+            AmbilDaftar("SELECT id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar,sudah_ulas,bukti_bayar FROM transaksi WHERE status_pembayaran=@status ORDER BY tanggal", (int?)null, StatusPembayaran.Menunggu.ToString());
 
         public void BuatPesanan(Transaksi transaksi, Pengiriman pengiriman)
         {
@@ -29,7 +29,7 @@ namespace MyMyIwak.Repositories
             try
             {
                 using (var cmd = new NpgsqlCommand(
-                    "INSERT INTO transaksi(id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar) VALUES(@id,@akun,@tanggal,@metode,@status,@total)", conn, tx))
+                    "INSERT INTO transaksi(id_transaksi,id_akun,tanggal,metode_pembayaran,status_pembayaran,total_bayar,sudah_ulas,bukti_bayar) VALUES(@id,@akun,@tanggal,@metode,@status,@total,@ulas,@bukti)", conn, tx))
                 {
                     cmd.Parameters.AddWithValue("id", transaksi.IdTransaksi);
                     cmd.Parameters.AddWithValue("akun", transaksi.IdAkun);
@@ -37,6 +37,8 @@ namespace MyMyIwak.Repositories
                     cmd.Parameters.AddWithValue("metode", transaksi.MetodePembayaran.ToString());
                     cmd.Parameters.AddWithValue("status", transaksi.StatusPembayaran.ToString());
                     cmd.Parameters.AddWithValue("total", transaksi.TotalPembayaran);
+                    cmd.Parameters.AddWithValue("ulas", transaksi.SudahUlas);
+                    cmd.Parameters.AddWithValue("bukti", (object?)transaksi.BuktiBayar ?? DBNull.Value);
                     cmd.ExecuteNonQuery();
                 }
 
@@ -79,8 +81,9 @@ namespace MyMyIwak.Repositories
         public void UpdateStatus(Transaksi transaksi)
         {
             using var conn = GetConnection(); conn.Open();
-            using var cmd = new NpgsqlCommand("UPDATE transaksi SET status_pembayaran=@status WHERE id_transaksi=@id", conn);
+            using var cmd = new NpgsqlCommand("UPDATE transaksi SET status_pembayaran=@status, sudah_ulas=@ulas WHERE id_transaksi=@id", conn);
             cmd.Parameters.AddWithValue("status", transaksi.StatusPembayaran.ToString());
+            cmd.Parameters.AddWithValue("ulas", transaksi.SudahUlas);
             cmd.Parameters.AddWithValue("id", transaksi.IdTransaksi);
             if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("Transaksi tidak ditemukan saat status diperbarui.");
         }
@@ -99,7 +102,10 @@ namespace MyMyIwak.Repositories
                     hasil.Add(new Transaksi(
                         r.GetInt32(0), r.GetInt32(1), r.GetDateTime(2),
                         BacaMetode(r.GetString(3)),
-                        Enum.Parse<StatusPembayaran>(r.GetString(4), true), r.GetInt64(5)));
+                        Enum.Parse<StatusPembayaran>(r.GetString(4), true),
+                        r.GetInt64(5),
+                        !r.IsDBNull(6) && r.GetBoolean(6),
+                        r.IsDBNull(7) ? null : r.GetString(7)));
                 }
             }
 

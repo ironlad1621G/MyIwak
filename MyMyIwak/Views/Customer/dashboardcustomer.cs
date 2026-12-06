@@ -19,11 +19,14 @@ namespace MyMyIwak.Views.Customer
         private Button btnNext = null!;
         private Label lblHal = null!;
 
-        public dashboardcustomer()
+        public dashboardcustomer() : this(0) { }
+
+        public dashboardcustomer(int halamanAwal)
         {
             InitializeComponent();
             Text = "MyIwak - Dashboard Customer";
             StartPosition = FormStartPosition.CenterScreen;
+            halaman = Math.Max(0, halamanAwal);
 
             // supaya foto tidak gepeng
             foreach (var p in new[] { panelFotoIkan, panelFotoIkan2, panelFotoIkan3 })
@@ -31,7 +34,6 @@ namespace MyMyIwak.Views.Customer
 
             PasangEventSekali();
             BuatNavigasiHalaman();
-            Activated += (s, e) => MuatKatalog();
             MuatKatalog();
         }
 
@@ -201,11 +203,12 @@ namespace MyMyIwak.Views.Customer
             var detail = new DetailProduk(
                 ikan.Id_ikan,
                 ikan.Jenis,
-                (int)ikan.Harga,
+                ikan.Harga,
                 ikan.Umur_bulan + " bulan",
                 ikan.Stok,
                 ikan.Deskripsi,
-                foto);
+                foto,
+                halaman);
             AppServices.GantiHalaman(detail);
         }
 

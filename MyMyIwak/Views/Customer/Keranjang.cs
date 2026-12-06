@@ -12,6 +12,7 @@ namespace MyMyIwak.Views.Customer
     {
         private readonly CultureInfo id = new CultureInfo("id-ID");
         private readonly HashSet<int> tidakDipilih = new();
+        private readonly Dictionary<int, Ikan> ikanCache = new();
         private List<Models.Keranjang> daftar = new();
         private List<Layananpengiriman> layanan = new();
         private FlowLayoutPanel pnlDinamis = null!;
@@ -44,7 +45,6 @@ namespace MyMyIwak.Views.Customer
             btnCheckout.Cursor = Cursors.Hand;
             btnCheckout.Click += btnCheckout_Click;
 
-            Activated += (s, e) => MuatKeranjang();
             MuatLayanan();
             MuatKeranjang();
         }
@@ -90,10 +90,13 @@ namespace MyMyIwak.Views.Customer
                 return;
             }
 
+            ikanCache.Clear();
+            foreach (var ik in AppServices.Ikan.Katalog())
+                ikanCache[ik.Id_ikan] = ik;
+
             foreach (var item in daftar)
             {
-                var ikan = AppServices.IkanRepo.AmbilById(item.Id_ikan);
-                if (ikan == null || !ikan.Is_active)
+                if (!ikanCache.TryGetValue(item.Id_ikan, out var ikan))
                     continue;
                 pnlDinamis.Controls.Add(BuatKartu(cust, item, ikan));
             }
@@ -275,8 +278,7 @@ namespace MyMyIwak.Views.Customer
             {
                 if (tidakDipilih.Contains(k.Id_keranjang))
                     continue;
-                var ikan = AppServices.IkanRepo.AmbilById(k.Id_ikan);
-                if (ikan == null || !ikan.Is_active)
+                if (!ikanCache.TryGetValue(k.Id_ikan, out var ikan) || !ikan.Is_active)
                     continue;
                 sub += ikan.Harga * k.Jumlah;
             }

@@ -158,8 +158,9 @@ namespace MyMyIwak.Views.Customer
             }
         }
 
-        private bool TampilkanPopupBayar()
+        private bool TampilkanPopupBayar(out string? buktiBayar)
         {
+            buktiBayar = null;
             bool isCod = cmbMetode.SelectedIndex == 3;
             using var f = new Form
             {
@@ -268,7 +269,13 @@ namespace MyMyIwak.Views.Customer
                 txtBukti, btnFile, lblInfo,
                 btnSudah, btnBatal
             });
-            return f.ShowDialog(this) == DialogResult.OK;
+            if (f.ShowDialog(this) != DialogResult.OK)
+                return false;
+
+            buktiBayar = string.IsNullOrWhiteSpace(txtBukti.Text)
+                ? (isCod ? "COD" : null)
+                : txtBukti.Text.Trim();
+            return true;
         }
 
         private void btnBayar_Click(object sender, EventArgs e)
@@ -335,56 +342,65 @@ namespace MyMyIwak.Views.Customer
                 }
             }
 
-            if (!TampilkanPopupBayar())
+            if (!TampilkanPopupBayar(out string? buktiBayar))
                 return;
 
-            int idTrx = AppServices.TransaksiRepo.IdBerikutnya();
-
-            var metode = cmbMetode.SelectedIndex switch
+            try
             {
-                0 or 1 => MetodePembayaran.TransferBank,
-                2 => MetodePembayaran.Qris,
-                3 => MetodePembayaran.COD,
-                _ => throw new InvalidOperationException("Metode pembayaran tidak dikenal.")
-            };
+                int idTrx = AppServices.TransaksiRepo.IdBerikutnya();
 
-            var trx = new Models.Transaksi(
-                idTrx,
-                cust.Id_akun,
-                DateTime.Now,
-                metode,
-                StatusPembayaran.Menunggu,
-                subtotal + ongkir);
+                var metode = cmbMetode.SelectedIndex switch
+                {
+                    0 or 1 => MetodePembayaran.TransferBank,
+                    2 => MetodePembayaran.Qris,
+                    3 => MetodePembayaran.COD,
+                    _ => throw new InvalidOperationException("Metode pembayaran tidak dikenal.")
+                };
 
-            foreach (var it in items)
-            {
-                trx.TambahDetail(new Detailtransaksi(
-                    0,
+                var trx = new Models.Transaksi(
                     idTrx,
-                    it.IdIkan,
-                    it.Jumlah,
-                    it.Harga));
+                    cust.Id_akun,
+                    DateTime.Now,
+                    metode,
+                    StatusPembayaran.Menunggu,
+                    subtotal + ongkir,
+                    false,
+                    buktiBayar);
+
+                foreach (var it in items)
+                {
+                    trx.TambahDetail(new Detailtransaksi(
+                        0,
+                        idTrx,
+                        it.IdIkan,
+                        it.Jumlah,
+                        it.Harga));
+                }
+
+                var kirim = new Models.Pengiriman(
+                    AppServices.PengirimanRepo.IdBerikutnya(),
+                    idTrx,
+                    idLayanan,
+                    txtNama.Text.Trim(),
+                    hp,
+                    txtAlamat.Text.Trim(),
+                    ongkir,
+                    StatusPengiriman.Menunggu);
+
+                // Transaksi, detail, pengiriman, dan pengurangan stok disimpan atomik di PostgreSQL.
+                AppServices.Transaksi.BuatPesanan(Role.Customer, trx, kirim);
+
+                MessageBox.Show(
+                    "Pesanan berhasil dibuat! Menunggu validasi pembayaran oleh Admin.",
+                    "Berhasil");
+
+                DialogResult = DialogResult.OK;
+                Close();
             }
-
-            var kirim = new Models.Pengiriman(
-                AppServices.PengirimanRepo.IdBerikutnya(),
-                idTrx,
-                idLayanan,
-                txtNama.Text.Trim(),
-                hp,
-                txtAlamat.Text.Trim(),
-                ongkir,
-                StatusPengiriman.Menunggu);
-
-            // Transaksi, detail, pengiriman, dan pengurangan stok disimpan atomik di PostgreSQL.
-            AppServices.TransaksiRepo.BuatPesanan(trx, kirim);
-
-            MessageBox.Show(
-                "Pesanan berhasil dibuat! Menunggu validasi pembayaran oleh Admin.",
-                "Berhasil");
-
-            DialogResult = DialogResult.OK;
-            Close();
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Checkout Gagal");
+            }
         }
     }
 }

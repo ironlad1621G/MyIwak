@@ -8,8 +8,18 @@ namespace MyMyIwak.Models
         private MetodePembayaran metodePembayaran;
         private StatusPembayaran statusPembayaran;
         private long totalPembayaran;
-        
-        public Transaksi(int id_transaksi, int id_akun, DateTime tanggal, MetodePembayaran metodePembayaran, StatusPembayaran statusPembayaran, long totalPembayaran)
+        private bool sudahUlas;
+        private string? buktiBayar;
+
+        public Transaksi(
+            int id_transaksi,
+            int id_akun,
+            DateTime tanggal,
+            MetodePembayaran metodePembayaran,
+            StatusPembayaran statusPembayaran,
+            long totalPembayaran,
+            bool sudahUlas = false,
+            string? buktiBayar = null)
         {
             this.id_transaksi = id_transaksi;
             this.id_akun = id_akun;
@@ -17,6 +27,8 @@ namespace MyMyIwak.Models
             this.metodePembayaran = metodePembayaran;
             this.statusPembayaran = statusPembayaran;
             this.totalPembayaran = totalPembayaran;
+            this.sudahUlas = sudahUlas;
+            this.buktiBayar = string.IsNullOrWhiteSpace(buktiBayar) ? null : buktiBayar.Trim();
         }
 
         public int IdTransaksi => id_transaksi;
@@ -25,6 +37,18 @@ namespace MyMyIwak.Models
         public MetodePembayaran MetodePembayaran => metodePembayaran;
         public StatusPembayaran StatusPembayaran => statusPembayaran;
         public long TotalPembayaran => totalPembayaran;
+        public bool SudahUlas => sudahUlas;
+        public string? BuktiBayar => buktiBayar;
+
+        public void TandaiSudahUlas()
+        {
+            sudahUlas = true;
+        }
+
+        public void SetBuktiBayar(string? bukti)
+        {
+            buktiBayar = string.IsNullOrWhiteSpace(bukti) ? null : bukti.Trim();
+        }
 
         private readonly List<Detailtransaksi> detail = new();
 

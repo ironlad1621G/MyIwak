@@ -107,13 +107,13 @@ namespace MyMyIwak.Database
 
                         Execute(conn, transaction, @"
                             INSERT INTO detail_transaksi
-                            (id_detail_transaksi, id_transaksi, id_ikan, jumlah)
+                            (id_detail_transaksi, id_transaksi, id_ikan, jumlah, harga_satuan)
                             VALUES
-                            (1, 1, 1, 2),
-                            (2, 2, 2, 1),
-                            (3, 3, 4, 2),
-                            (4, 4, 5, 1),
-                            (5, 5, 3, 4)
+                            (1, 1, 1, 2, 50000),
+                            (2, 2, 2, 1, 45000),
+                            (3, 3, 4, 2, 150000),
+                            (4, 4, 5, 1, 250000),
+                            (5, 5, 3, 4, 15000)
                             ON CONFLICT (id_detail_transaksi) DO NOTHING;
                         ");
 
@@ -136,7 +136,7 @@ namespace MyMyIwak.Database
                              ongkir, status, waktu_kirim)
                             VALUES
                             (1, 1, 1, 'Andi Pratama', '081234567802', 'Jember', 10000, 'Dikirim', CURRENT_TIMESTAMP),
-                            (2, 2, 2, 'Budi Santoso', '081234567803', 'Bondowoso', 20000, 'Diproses', NULL),
+                            (2, 2, 2, 'Budi Santoso', '081234567803', 'Bondowoso', 20000, 'Dikemas', NULL),
                             (3, 3, 3, 'Citra Lestari', '081234567804', 'Banyuwangi', 30000, 'Menunggu', NULL),
                             (4, 4, 4, 'Dewi Anggraini', '081234567805', 'Lumajang', 15000, 'Menunggu', NULL),
                             (5, 5, 5, 'Andi Pratama', '081234567802', 'Jember', 40000, 'Dikirim', CURRENT_TIMESTAMP)

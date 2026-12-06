@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 using MyMyIwak.Controllers;
 using MyMyIwak.Database;
 using MyMyIwak.Models;
@@ -47,7 +47,7 @@ namespace MyMyIwak
             Ikan = new IkanController(IkanRepo, FotoIkanRepo);
             Keranjang = new KeranjangController(KeranjangRepo, IkanRepo, LayananRepo);
             Komentar = new KomentarController(KomentarRepo, IkanRepo);
-            Transaksi = new TransaksiController(TransaksiRepo);
+            Transaksi = new TransaksiController(TransaksiRepo, IkanRepo, PengirimanRepo);
             Pengiriman = new PengirimanController(PengirimanRepo, TransaksiRepo);
 
             IsiDataAwal();

@@ -47,12 +47,12 @@ namespace MyMyIwak.Controllers
         {
             if (peran != Role.Admin)
             {
-                throw new UnauthorizedAccessException("");
+                throw new UnauthorizedAccessException("Hanya Admin yang bisa mengirim pesanan.");
             }
             Pengiriman? pengiriman = pengirimanRepo.AmbilByTransaksi(id_transaksi);
             if (pengiriman == null)
             {
-                throw new ArgumentException("ga ada");
+                throw new ArgumentException("Data pengiriman tidak ditemukan.");
             }
             pengiriman.Kirim(DateTime.Now);
             pengirimanRepo.UpdateStatus(pengiriman);
@@ -62,7 +62,7 @@ namespace MyMyIwak.Controllers
         {
             if (peran != Role.Customer)
             {
-                throw new UnauthorizedAccessException("ente bukan customer cik");
+                throw new UnauthorizedAccessException("Hanya Customer yang bisa mengonfirmasi pesanan diterima.");
             }
             Transaksi? transaksi = transaksiRepo.AmbilById(id_transaksi);
             if (transaksi == null)
@@ -71,12 +71,12 @@ namespace MyMyIwak.Controllers
             }
             if (transaksi.IdAkun != id_akun)
             {
-                throw new ArgumentException("Ini bukan pesananmu");
+                throw new ArgumentException("Ini bukan pesananmu.");
             }
             Pengiriman? pengiriman = pengirimanRepo.AmbilByTransaksi(id_transaksi);
-            if(pengiriman == null)
+            if (pengiriman == null)
             {
-                throw new ArgumentException("opo to rek");
+                throw new ArgumentException("Data pengiriman tidak ditemukan.");
             }
             pengiriman.KonfirmasiDiterima(DateTime.Now);
             pengirimanRepo.UpdateStatus(pengiriman);

@@ -23,7 +23,6 @@ namespace MyMyIwak.Views.Admin
             dgvPengiriman.RowTemplate.MinimumHeight = 52;
             dgvPengiriman.DefaultCellStyle.Padding = new Padding(6);
 
-            Activated += (s, e) => IsiData();
             IsiData();
         }
 
@@ -41,11 +40,16 @@ namespace MyMyIwak.Views.Admin
                 .ToList();
 
             var daftarLay = AppServices.Keranjang.DaftarLayananKirim();
+            var trxCache = new Dictionary<int, Models.Transaksi?>();
 
             int no = 1;
             foreach (var p in semua)
             {
-                var t = AppServices.TransaksiRepo.AmbilById(p.IdTransaksi);
+                if (!trxCache.TryGetValue(p.IdTransaksi, out var t))
+                {
+                    t = AppServices.TransaksiRepo.AmbilById(p.IdTransaksi);
+                    trxCache[p.IdTransaksi] = t;
+                }
                 if (t == null || t.StatusPembayaran != StatusPembayaran.Lunas)
                     continue;
 

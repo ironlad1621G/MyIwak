@@ -24,7 +24,6 @@ namespace MyMyIwak.Views.Admin
             colCustomer.HeaderText = "Customer & Total";
             colCustomer.FillWeight = 22F;
 
-            Activated += (s, e) => IsiData();
             IsiData();
         }
 
@@ -36,6 +35,7 @@ namespace MyMyIwak.Views.Admin
             var daftar = new List<Models.Transaksi>();
 
             var custs = AppServices.AkunRepo.AmbilByRole(Role.Customer);
+            var akunMap = custs.ToDictionary(c => c.Id_akun);
             foreach (var c in custs)
             {
                 daftar.AddRange(AppServices.TransaksiRepo.AmbilByAkun(c.Id_akun));
@@ -48,7 +48,8 @@ namespace MyMyIwak.Views.Admin
             int no = 1;
             foreach (var t in daftar)
             {
-                var akun = AppServices.AkunRepo.AmbilById(t.IdAkun);
+                if (!akunMap.TryGetValue(t.IdAkun, out var akun))
+                    akun = AppServices.AkunRepo.AmbilById(t.IdAkun);
                 var kirim = AppServices.PengirimanRepo.AmbilByTransaksi(t.IdTransaksi);
 
                 string nama = akun?.Nama_lengkap ?? "-";
@@ -112,15 +113,23 @@ namespace MyMyIwak.Views.Admin
                 return;
             }
 
+            var ikanMap = AppServices.Ikan.Katalog().ToDictionary(i => i.Id_ikan);
             var rincian = t.Detail.Select(d =>
             {
-                var ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
+                var ik = ikanMap.TryGetValue(d.IdIkan, out var aktif)
+                    ? aktif
+                    : AppServices.IkanRepo.AmbilById(d.IdIkan);
                 return (ik?.Jenis ?? "Ikan") + " x" + d.Jumlah;
             });
+
+            string buktiTeks = string.IsNullOrWhiteSpace(t.BuktiBayar)
+                ? ""
+                : "\nBukti Bayar: " + t.BuktiBayar;
 
             string pesan = "ID: TR"
                 + t.IdTransaksi.ToString("D5")
                 + "\nMetode: " + t.MetodePembayaran
+                + buktiTeks
                 + "\nBarang: "
                 + string.Join(", ", rincian)
                 + "\nTotal Tagihan: Rp "
@@ -143,23 +152,6 @@ namespace MyMyIwak.Views.Admin
                 else if (hasil == DialogResult.No)
                 {
                     AppServices.Transaksi.TolakPembayaran(Role.Admin, t.IdTransaksi);
-
-                    foreach (var d in t.Detail)
-                    {
-                        var ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
-                        if (ik != null)
-                        {
-                            ik.TambahStok(d.Jumlah);
-                            AppServices.IkanRepo.Update(ik);
-                        }
-                    }
-
-                    var kr = AppServices.PengirimanRepo.AmbilByTransaksi(t.IdTransaksi);
-                    if (kr != null && kr.Status == StatusPengiriman.Menunggu)
-                    {
-                        kr.Batalkan();
-                        AppServices.PengirimanRepo.UpdateStatus(kr);
-                    }
                 }
                 else
                 {

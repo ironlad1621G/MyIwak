@@ -16,7 +16,6 @@ namespace MyMyIwak.Views.Customer
             btnUbah.FlatStyle = FlatStyle.Flat;
             btnUbah.FlatAppearance.BorderSize = 0;
 
-            Activated += (s, e) => MuatProfil();
             MuatProfil();
         }
 

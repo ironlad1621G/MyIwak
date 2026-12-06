@@ -12,7 +12,8 @@ namespace MyMyIwak.Views.Customer
         private int idIkan = 0;
         private int stok = 0;
         private int jumlah = 1;
-        private int harga = 0;
+        private long harga = 0;
+        private readonly int halamanAsal = 0;
         private Button? btnBeliLangsung;
         private FlowLayoutPanel? pnlUlasan;
 
@@ -26,14 +27,16 @@ namespace MyMyIwak.Views.Customer
         public DetailProduk(
             int idIkan,
             string nama,
-            int harga,
+            long harga,
             string umur,
             int stok,
             string deskripsi,
-            Image? foto) : this()
+            Image? foto,
+            int halamanAsal = 0) : this()
         {
             this.idIkan = idIkan;
             this.harga = harga;
+            this.halamanAsal = halamanAsal;
 
             var id = new CultureInfo("id-ID");
             lblNama.Text = nama;
@@ -147,9 +150,14 @@ namespace MyMyIwak.Views.Customer
                 return;
             }
 
+            var akunCache = new Dictionary<int, Akun?>();
             foreach (var k in daftar)
             {
-                var akun = AppServices.AkunRepo.AmbilById(k.Id_akun);
+                if (!akunCache.TryGetValue(k.Id_akun, out var akun))
+                {
+                    akun = AppServices.AkunRepo.AmbilById(k.Id_akun);
+                    akunCache[k.Id_akun] = akun;
+                }
                 bool isAdmin = akun != null && akun.Role != Role.Customer;
                 string nama = akun?.Nama_lengkap ?? "User";
                 if (isAdmin) nama += " [Balasan Admin]";
@@ -196,7 +204,7 @@ namespace MyMyIwak.Views.Customer
 
         private void lblKembali_Click(object sender, EventArgs e)
         {
-            AppServices.GantiHalaman(new dashboardcustomer());
+            AppServices.GantiHalaman(new dashboardcustomer(halamanAsal));
         }
 
         private void btnMin_Click(object sender, EventArgs e)

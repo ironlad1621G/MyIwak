@@ -13,13 +13,6 @@
     </Content>
   </ItemGroup>
 
-	<ItemGroup>
-		<Content Include="..\MyMyIwak\credentials.json"
-				 Link="credentials.json">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
-	</ItemGroup>
-	
   <ItemGroup>
     <ProjectReference Include="..\MyMyIwak\MyMyIwak.csproj" />
   </ItemGroup>

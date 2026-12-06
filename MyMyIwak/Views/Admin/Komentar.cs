@@ -14,7 +14,6 @@ namespace MyMyIwak.Views.Admin
             StartPosition = FormStartPosition.CenterScreen;
 
             AturTabel();
-            Activated += (s, e) => IsiData();
             IsiData();
         }
 
@@ -41,12 +40,17 @@ namespace MyMyIwak.Views.Admin
             Color hijau = Color.FromArgb(0, 112, 82);
             Color abu = Color.FromArgb(220, 226, 232);
 
+            var akunCache = new Dictionary<int, Akun?>();
             foreach (var ikan in AppServices.Ikan.Katalog())
             {
                 var list = AppServices.Komentar.DaftarKomentar(ikan.Id_ikan);
                 foreach (var k in list)
                 {
-                    var penulis = AppServices.AkunRepo.AmbilById(k.Id_akun);
+                    if (!akunCache.TryGetValue(k.Id_akun, out var penulis))
+                    {
+                        penulis = AppServices.AkunRepo.AmbilById(k.Id_akun);
+                        akunCache[k.Id_akun] = penulis;
+                    }
                     bool isAdmin = penulis != null && penulis.Role != Role.Customer;
 
                     if (!isAdmin)

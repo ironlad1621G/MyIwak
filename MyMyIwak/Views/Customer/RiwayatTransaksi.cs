@@ -11,7 +11,6 @@ namespace MyMyIwak.Views.Customer
     public partial class RiwayatTransaksi : Form
     {
         private readonly CultureInfo id = new CultureInfo("id-ID");
-        private static readonly HashSet<int> sudahUlas = new();
 
         public RiwayatTransaksi()
         {
@@ -30,7 +29,6 @@ namespace MyMyIwak.Views.Customer
             konfirmasi.UseColumnTextForButtonValue = false;
             aksi.UseColumnTextForButtonValue = false;
 
-            Activated += (s, e) => IsiData();
             IsiData();
         }
 
@@ -42,6 +40,8 @@ namespace MyMyIwak.Views.Customer
             var riwayat = AppServices.Transaksi.RiwayatSaya(
                 Role.Customer,
                 cust.Id_akun);
+            var ikanCache = AppServices.Ikan.Katalog()
+                .ToDictionary(i => i.Id_ikan, i => (Ikan?)i);
             int no = 1;
 
             foreach (var t in riwayat)
@@ -53,7 +53,11 @@ namespace MyMyIwak.Views.Customer
                 {
                     var listNama = t.Detail.Select(d =>
                     {
-                        var ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
+                        if (!ikanCache.TryGetValue(d.IdIkan, out var ik))
+                        {
+                            ik = AppServices.IkanRepo.AmbilById(d.IdIkan);
+                            ikanCache[d.IdIkan] = ik;
+                        }
                         string nm = ik?.Jenis ?? "Ikan";
                         return nm + " (x" + d.Jumlah + ")";
                     });
@@ -91,7 +95,7 @@ namespace MyMyIwak.Views.Customer
                     : "-";
                 string teksAksi = status != "Diterima"
                     ? "-"
-                    : sudahUlas.Contains(t.IdTransaksi)
+                    : t.SudahUlas
                         ? "Sudah Diulas"
                         : "Beri Komentar";
 
@@ -185,7 +189,7 @@ namespace MyMyIwak.Views.Customer
                     MessageBox.Show("Ulasan hanya setelah Diterima.");
                     return;
                 }
-                if (sudahUlas.Contains(trx.IdTransaksi))
+                if (trx.SudahUlas)
                 {
                     MessageBox.Show("Transaksi ini sudah diulas.");
                     return;
@@ -213,7 +217,10 @@ namespace MyMyIwak.Views.Customer
                             }
                         }
 
-                        sudahUlas.Add(trx.IdTransaksi);
+                        AppServices.Transaksi.TandaiSudahUlas(
+                            Role.Customer,
+                            cust.Id_akun,
+                            trx.IdTransaksi);
                         MessageBox.Show("Ulasan berhasil dikirim!", "Berhasil");
                         IsiData();
                     }

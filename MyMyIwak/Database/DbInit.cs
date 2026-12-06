@@ -172,7 +172,9 @@ namespace MyMyIwak.Database
                         {
                             "ALTER TABLE detail_transaksi ADD COLUMN IF NOT EXISTS harga_satuan BIGINT NOT NULL DEFAULT 0 CHECK (harga_satuan >= 0);",
                             "ALTER TABLE pengiriman ADD COLUMN IF NOT EXISTS waktu_diterima TIMESTAMP;",
-                            "UPDATE pengiriman SET status='Dikemas' WHERE LOWER(status)='diproses';"
+                            "UPDATE pengiriman SET status='Dikemas' WHERE LOWER(status)='diproses';",
+                            "ALTER TABLE transaksi ADD COLUMN IF NOT EXISTS sudah_ulas BOOLEAN NOT NULL DEFAULT FALSE;",
+                            "ALTER TABLE transaksi ADD COLUMN IF NOT EXISTS bukti_bayar TEXT;"
                         };
 
                         foreach (string query in queries.Concat(migrations))
