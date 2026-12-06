@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using MyMyIwak.Database;
 using MyMyIwak.Models;
 
 namespace MyMyIwak.Views.Customer
@@ -11,8 +13,6 @@ namespace MyMyIwak.Views.Customer
     public partial class dashboardcustomer : Form
     {
         private readonly CultureInfo id = new CultureInfo("id-ID");
-        private readonly ComponentResourceManager res =
-            new ComponentResourceManager(typeof(dashboardcustomer));
         private readonly Ikan?[] slotIkan = new Ikan?[3];
         private int halaman = 0;
         private Button btnPrev = null!;
@@ -25,21 +25,14 @@ namespace MyMyIwak.Views.Customer
             Text = "MyIwak - Dashboard Customer";
             StartPosition = FormStartPosition.CenterScreen;
 
+            // supaya foto tidak gepeng
+            foreach (var p in new[] { panelFotoIkan, panelFotoIkan2, panelFotoIkan3 })
+                p.BackgroundImageLayout = ImageLayout.Zoom;
+
             PasangEventSekali();
             BuatNavigasiHalaman();
             Activated += (s, e) => MuatKatalog();
             MuatKatalog();
-        }
-
-        private Image? AmbilFotoById(int idIkan)
-        {
-            int mod = ((idIkan - 1) % 3) + 1;
-            string key = mod == 2
-                ? "panel5.BackgroundImage"
-                : mod == 3
-                    ? "panel6.BackgroundImage"
-                    : "panel4.BackgroundImage";
-            return res.GetObject(key) as Image;
         }
 
         private void BuatNavigasiHalaman()
@@ -163,7 +156,14 @@ namespace MyMyIwak.Views.Customer
                     Ikan ikan = katalog[kIdx];
                     slotIkan[i] = ikan;
                     kartu[i].Visible = true;
-                    fotoPnl[i].BackgroundImage = AmbilFotoById(ikan.Id_ikan);
+
+                    int slot = i;
+                    int idIkan = ikan.Id_ikan;
+                    _ = FotoCache.IsiAsync(
+                        fotoPnl[slot],
+                        idIkan,
+                        () => slotIkan[slot]?.Id_ikan == idIkan);
+
                     namaLbl[i].Text = ikan.Jenis;
                     hargaLbl[i].Text = "Rp "
                         + ikan.Harga.ToString("N0", id)
@@ -203,8 +203,11 @@ namespace MyMyIwak.Views.Customer
             }
         }
 
-        private void BukaDetail(Ikan ikan)
+        private async void BukaDetail(Ikan ikan)
         {
+            // pastikan foto dari Kelola Inventaris sudah dimuat sebelum dialog dibuka
+            Image? foto = await FotoCache.AmbilAsync(ikan.Id_ikan);
+
             using var detail = new DetailProduk(
                 ikan.Id_ikan,
                 ikan.Jenis,
@@ -212,7 +215,7 @@ namespace MyMyIwak.Views.Customer
                 ikan.Umur_bulan + " bulan",
                 ikan.Stok,
                 ikan.Deskripsi,
-                AmbilFotoById(ikan.Id_ikan));
+                foto);
             detail.ShowDialog(this);
             MuatKatalog();
         }

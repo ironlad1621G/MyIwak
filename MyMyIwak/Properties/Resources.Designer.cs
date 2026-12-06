@@ -113,9 +113,9 @@ namespace MyMyIwak.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Sidebar {
+        internal static System.Drawing.Bitmap SIDEBARBARU {
             get {
-                object obj = ResourceManager.GetObject("Sidebar", resourceCulture);
+                object obj = ResourceManager.GetObject("SIDEBARBARU", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
